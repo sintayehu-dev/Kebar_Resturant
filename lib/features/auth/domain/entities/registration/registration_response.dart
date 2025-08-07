@@ -1,0 +1,18 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'registration_response.freezed.dart';
+part 'registration_response.g.dart';
+
+@freezed
+class RegistrationResponse with _$RegistrationResponse {
+  const factory RegistrationResponse({
+    required String email,
+    required int id,
+    @JsonKey(name: 'user_id') required String userId,
+  }) = _RegistrationResponse;
+
+  const RegistrationResponse._();
+
+  factory RegistrationResponse.fromJson(Map<String, dynamic> json) =>
+      _$RegistrationResponseFromJson(json);
+}

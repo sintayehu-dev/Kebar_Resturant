@@ -1,6 +1,6 @@
 class RouteName {
   RouteName._();
-  
+
   // Main routes
   static const splash = 'splash';
   static const mainScreen = 'mainScreen';
@@ -16,4 +16,15 @@ class RouteName {
   static const calendar = 'calendar';
   static const stats = 'stats';
   static const more = 'more';
+
+  // Restaurant features
+  static const menu = 'menu';
+  static const foodDetail = 'foodDetail';
+  static const tableReservation = 'tableReservation';
+  static const cart = 'cart';
+  static const orderHistory = 'orderHistory';
+  static const orderDetail = 'orderDetail';
+  static const invoice = 'invoice';
+  static const profile = 'profile';
+  static const updateProfile = 'updateProfile';
 }

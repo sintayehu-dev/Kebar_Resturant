@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:kebar_restaurant/core/router/route_name.dart';
 import 'package:kebar_restaurant/core/utils/local_storage.dart';
+import 'package:kebar_restaurant/core/theme/app_colors.dart';
 
 class OnboardingPage extends StatefulWidget {
   const OnboardingPage({super.key});
@@ -17,11 +18,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  // Brand Colors - Modern Mood Theme
-  static const Color primaryIndigo = Color(0xFF3F51B5);
-  static const Color lightIndigo = Color(0xFF7986CB);
-  static const Color darkIndigo = Color(0xFF303F9F);
-  static const Color surfaceColor = Color(0xFFF8F9FF);
+  // Using App Theme Colors
+  static const Color primaryColor = AppColors.primaryOrange;
+  static const Color lightColor = AppColors.lightOrange;
+  static const Color darkColor = AppColors.deepBrown;
+  static const Color surfaceColor = AppColors.surfaceColor;
 
   final List<OnboardingItem> _items = [
     OnboardingItem(
@@ -69,7 +70,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     style: GoogleFonts.outfit(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w500,
-                      color: primaryIndigo,
+                      color: primaryColor,
                     ),
                   ),
                 ),
@@ -100,8 +101,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 controller: _pageController,
                 count: _items.length,
                 effect: ExpandingDotsEffect(
-                  activeDotColor: primaryIndigo,
-                  dotColor: lightIndigo.withValues(alpha: 0.3),
+                  activeDotColor: primaryColor,
+                  dotColor: lightColor.withValues(alpha: 0.3),
                   dotHeight: 8,
                   dotWidth: 8,
                   spacing: 6,
@@ -130,7 +131,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             style: GoogleFonts.outfit(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w500,
-                              color: primaryIndigo,
+                              color: primaryColor,
                             ),
                           ),
                         )
@@ -139,20 +140,20 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   // Next/Finish button
                   Container(
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [
-                          primaryIndigo,
-                          lightIndigo,
+                          primaryColor,
+                          lightColor,
                         ],
                       ),
                       borderRadius: BorderRadius.circular(16.r),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primaryIndigo.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                                              boxShadow: [
+                          BoxShadow(
+                            color: primaryColor.withValues(alpha: 0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                     ),
                     child: ElevatedButton(
                       onPressed: () {
@@ -215,7 +216,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: primaryIndigo.withValues(alpha: 0.1),
+                                                  color: primaryColor.withValues(alpha: 0.1),
                       blurRadius: 30,
                       offset: const Offset(0, 10),
                     ),
@@ -232,7 +233,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         shape: BoxShape.circle,
                         gradient: RadialGradient(
                           colors: [
-                            primaryIndigo.withValues(alpha: 0.1),
+                            primaryColor.withValues(alpha: 0.1),
                             Colors.white.withValues(alpha: 0),
                           ],
                         ),
@@ -241,7 +242,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     Icon(
                       item.icon,
                       size: 64.sp,
-                      color: primaryIndigo,
+                      color: primaryColor,
                     ),
                   ],
                 ),
@@ -251,27 +252,27 @@ class _OnboardingPageState extends State<OnboardingPage> {
           SizedBox(height: 32.h),
 
           // Title
-          Text(
-            item.title,
-            style: GoogleFonts.outfit(
-              fontSize: 28.sp,
-              fontWeight: FontWeight.bold,
-              color: darkIndigo,
+                      Text(
+              item.title,
+              style: GoogleFonts.outfit(
+                fontSize: 28.sp,
+                fontWeight: FontWeight.bold,
+                color: darkColor,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
-          ),
           SizedBox(height: 16.h),
 
           // Description
-          Text(
-            item.description,
-            style: GoogleFonts.outfit(
-              fontSize: 16.sp,
-              color: lightIndigo,
-              height: 1.5,
+                      Text(
+              item.description,
+              style: GoogleFonts.outfit(
+                fontSize: 16.sp,
+                color: lightColor,
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
-          ),
           SizedBox(height: 32.h),
         ],
       ),

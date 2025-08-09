@@ -7,15 +7,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:kebar_restaurant/features/auth/application/splash/bloc/splash_bloc.dart';
 import 'package:kebar_restaurant/features/auth/application/splash/bloc/splash_event.dart';
 import 'package:kebar_restaurant/features/auth/application/splash/bloc/splash_state.dart';
+import 'package:kebar_restaurant/core/theme/app_colors.dart';
 
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
 
-  // Brand Colors - Modern Mood Theme
-  static const Color primaryIndigo = Color(0xFF3F51B5);
-  static const Color lightIndigo = Color(0xFF7986CB);
-  static const Color darkIndigo = Color(0xFF303F9F);
-  static const Color surfaceColor = Color(0xFFF8F9FF);
+  // Using App Theme Colors
+  static const Color primaryColor = AppColors.primaryOrange;
+  static const Color lightColor = AppColors.lightOrange;
+  static const Color darkColor = AppColors.deepBrown;
+  static const Color surfaceColor = AppColors.surfaceColor;
 
   @override
   Widget build(BuildContext context) {
@@ -50,8 +51,8 @@ class SplashPage extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      primaryIndigo.withValues(alpha: 0.1),
-                      lightIndigo.withValues(alpha: 0.05),
+                      primaryColor.withValues(alpha: 0.1),
+                      lightColor.withValues(alpha: 0.05),
                     ],
                   ),
                 ),
@@ -71,7 +72,7 @@ class SplashPage extends StatelessWidget {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: primaryIndigo.withValues(alpha: 0.2),
+                            color: primaryColor.withValues(alpha: 0.2),
                             blurRadius: 30,
                             offset: const Offset(0, 10),
                             spreadRadius: 0,
@@ -89,7 +90,7 @@ class SplashPage extends StatelessWidget {
                               shape: BoxShape.circle,
                               gradient: RadialGradient(
                                 colors: [
-                                  primaryIndigo.withValues(alpha: 0.2),
+                                  primaryColor.withValues(alpha: 0.2),
                                   Colors.white.withValues(alpha: 0),
                                 ],
                               ),
@@ -99,7 +100,7 @@ class SplashPage extends StatelessWidget {
                           Icon(
                             Icons.restaurant,
                             size: 64.sp,
-                            color: primaryIndigo,
+                            color: primaryColor,
                           ),
                         ],
                       ),
@@ -113,7 +114,7 @@ class SplashPage extends StatelessWidget {
                       style: GoogleFonts.outfit(
                         fontSize: 32.sp,
                         fontWeight: FontWeight.bold,
-                        color: darkIndigo,
+                        color: darkColor,
                       ),
                     ),
 
@@ -126,7 +127,7 @@ class SplashPage extends StatelessWidget {
                       child: const CircularProgressIndicator(
                         strokeWidth: 3,
                         valueColor:
-                            AlwaysStoppedAnimation<Color>(primaryIndigo),
+                            AlwaysStoppedAnimation<Color>(primaryColor),
                       ),
                     ),
                   ],
@@ -143,7 +144,7 @@ class SplashPage extends StatelessWidget {
                   style: GoogleFonts.outfit(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w500,
-                    color: lightIndigo,
+                    color: lightColor,
                   ),
                   textAlign: TextAlign.center,
                 ),

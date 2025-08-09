@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/router/route_name.dart';
 import '../../infrastructure/datasources/mock_invoice_data_source.dart';
-import 'invoice_page.dart';
 
 /// Demo page to showcase invoice functionality with mock data
 class InvoiceDemoPage extends StatelessWidget {
@@ -15,14 +16,15 @@ class InvoiceDemoPage extends StatelessWidget {
     final invoices = MockInvoiceDataSource.getAllInvoices();
 
     return Scaffold(
+      backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
         title: const Text('Invoice Demo'),
-        backgroundColor: AppColors.surfaceColor,
-        foregroundColor: AppColors.deepBrown,
+        backgroundColor: theme.colorScheme.surface,
+        foregroundColor: theme.colorScheme.onSurface,
         elevation: 0,
       ),
       body: Container(
-        color: AppColors.surfaceColor,
+        color: theme.colorScheme.surface,
         child: ListView.builder(
           padding: EdgeInsets.all(AppSpacing.md),
           itemCount: invoices.length,
@@ -50,7 +52,7 @@ class InvoiceDemoPage extends StatelessWidget {
                             invoice.invoiceNumber,
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: AppColors.primaryOrange,
+                              color: theme.colorScheme.primary,
                             ),
                           ),
                           Container(
@@ -59,14 +61,13 @@ class InvoiceDemoPage extends StatelessWidget {
                               vertical: AppSpacing.xs,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryOrange
-                                  .withValues(alpha: 0.1),
+                              color: theme.colorScheme.primary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(
                               'Table ${invoice.tableNumber ?? 'N/A'}',
                               style: textTheme.bodySmall?.copyWith(
-                                color: AppColors.primaryOrange,
+                                color: theme.colorScheme.primary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -82,26 +83,26 @@ class InvoiceDemoPage extends StatelessWidget {
                           Icon(
                             Icons.calendar_today,
                             size: 16,
-                            color: AppColors.mediumGray,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                           SizedBox(width: AppSpacing.xs),
                           Text(
                             _formatDate(invoice.invoiceDate),
                             style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.mediumGray,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                           SizedBox(width: AppSpacing.md),
                           Icon(
                             Icons.access_time,
                             size: 16,
-                            color: AppColors.mediumGray,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                           SizedBox(width: AppSpacing.xs),
                           Text(
                             _formatTime(invoice.invoiceDate),
                             style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.mediumGray,
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -113,7 +114,7 @@ class InvoiceDemoPage extends StatelessWidget {
                       Text(
                         '${invoice.itemCount} items',
                         style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.deepBrown,
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
 
@@ -130,8 +131,7 @@ class InvoiceDemoPage extends StatelessWidget {
                                 vertical: AppSpacing.xs,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.successGreen
-                                    .withValues(alpha: 0.1),
+                                color: AppColors.successGreen.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Row(
@@ -157,7 +157,7 @@ class InvoiceDemoPage extends StatelessWidget {
                             '\$${invoice.totalAmount.toStringAsFixed(2)}',
                             style: textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: AppColors.deepBrown,
+                              color: theme.colorScheme.onSurface,
                             ),
                           ),
                         ],
@@ -176,10 +176,10 @@ class InvoiceDemoPage extends StatelessWidget {
   void _navigateToInvoice(BuildContext context, String invoiceId) {
     final invoice = MockInvoiceDataSource.getInvoiceById(invoiceId);
     if (invoice != null) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => InvoicePage(invoice: invoice),
-        ),
+      context.goNamed(
+        RouteName.invoice,
+        pathParameters: {'invoiceId': invoiceId},
+        extra: {'invoice': invoice},
       );
     }
   }

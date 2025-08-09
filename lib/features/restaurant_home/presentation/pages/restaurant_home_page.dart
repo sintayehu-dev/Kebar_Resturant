@@ -102,7 +102,7 @@ class _RestaurantHomePageState extends State<RestaurantHomePage>
   Widget _buildAppBar(BuildContext context, ThemeData theme,
       RestaurantThemeExtension restaurantTheme) {
     return SliverAppBar(
-      expandedHeight: 120.h,
+      expandedHeight: 150.h,
       floating: false,
       pinned: true,
       backgroundColor: restaurantTheme.navigationActiveColor,
@@ -118,19 +118,22 @@ class _RestaurantHomePageState extends State<RestaurantHomePage>
           decoration: BoxDecoration(
             gradient: restaurantTheme.heroSectionGradient,
           ),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(height: 40.h),
-                Text(
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: EdgeInsets.only(top: 24.h, left: 16.w, right: 16.w),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Text(
                   RestaurantConstants.restaurantSlogan,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.9),
                   ),
                   textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
+              ),
             ),
           ),
         ),

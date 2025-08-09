@@ -12,6 +12,8 @@ class LoginButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return BlocBuilder<LoginBloc, LoginState>(
       builder: (context, state) {
         return Container(
@@ -19,17 +21,17 @@ class LoginButton extends StatelessWidget {
           height: 56.h,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.r),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color(0xFF3949AB),
-                Color(0xFF3F51B5),
+                colorScheme.primary,
+                colorScheme.primary.withValues(alpha: 0.85),
               ],
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF3F51B5).withValues(alpha: 0.3),
+                color: colorScheme.primary.withValues(alpha: 0.3),
                 blurRadius: 16,
                 offset: const Offset(0, 8),
                 spreadRadius: -4,

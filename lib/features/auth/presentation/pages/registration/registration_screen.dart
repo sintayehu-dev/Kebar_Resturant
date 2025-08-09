@@ -13,15 +13,6 @@ import 'widgets/registration_widget.dart';
 class RegistrationScreen extends StatelessWidget {
   const RegistrationScreen({super.key});
 
-  // Brand Colors - Modern Mood Theme
-  static const Color primaryIndigo = Color(0xFF3F51B5);
-  static const Color lightIndigo = Color(0xFF7986CB);
-  static const Color darkIndigo = Color(0xFF303F9F);
-  static const Color accentPurple = Color(0xFF9575CD);
-  static const Color surfaceColor = Color(0xFFF8F9FF);
-  static const Color gradientStart = Color(0xFF3949AB);
-  static const Color gradientEnd = Color(0xFF5C6BC0);
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -41,6 +32,9 @@ class RegistrationView extends StatefulWidget {
 class _RegistrationViewState extends State<RegistrationView> {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return BlocConsumer<RegistrationBloc, RegistrationState>(
       listenWhen: (previous, current) =>
           previous.verificationSent != current.verificationSent ||
@@ -56,14 +50,14 @@ class _RegistrationViewState extends State<RegistrationView> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.errorMessage),
-              backgroundColor: Colors.red,
+              backgroundColor: theme.colorScheme.error,
             ),
           );
         }
       },
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: RegistrationScreen.surfaceColor,
+          backgroundColor: colorScheme.surface,
           body: Stack(
             children: [
               // Background gradient
@@ -73,8 +67,8 @@ class _RegistrationViewState extends State<RegistrationView> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      RegistrationScreen.gradientStart.withValues(alpha: 0.1),
-                      RegistrationScreen.gradientEnd.withValues(alpha: 0.05),
+                      colorScheme.primary.withValues(alpha: 0.10),
+                      colorScheme.secondary.withValues(alpha: 0.05),
                     ],
                   ),
                 ),
@@ -104,15 +98,15 @@ class _RegistrationViewState extends State<RegistrationView> {
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: RegistrationScreen.primaryIndigo
-                                        .withValues(alpha: 0.1),
+                                    color:
+                                        colorScheme.primary.withValues(alpha: 0.1),
                                     blurRadius: 30,
                                     offset: const Offset(0, 10),
                                   ),
                                 ],
                                 border: Border.all(
-                                  color: RegistrationScreen.primaryIndigo
-                                      .withValues(alpha: 0.1),
+                                  color:
+                                      colorScheme.primary.withValues(alpha: 0.1),
                                   width: 2,
                                 ),
                               ),
@@ -127,7 +121,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                                       shape: BoxShape.circle,
                                       gradient: RadialGradient(
                                         colors: [
-                                          RegistrationScreen.primaryIndigo
+                                          colorScheme.primary
                                               .withValues(alpha: 0.1),
                                           Colors.white.withValues(alpha: 0),
                                         ],
@@ -137,7 +131,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                                   // Restaurant icon
                                   Icon(
                                     Icons.restaurant,
-                                    color: RegistrationScreen.primaryIndigo,
+                                    color: colorScheme.primary,
                                     size: 32.sp,
                                   ),
                                 ],
@@ -156,7 +150,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                                       style: GoogleFonts.outfit(
                                         fontSize: 32.sp,
                                         fontWeight: FontWeight.bold,
-                                        color: RegistrationScreen.darkIndigo,
+                                        color: theme.colorScheme.onSurface,
                                       ),
                                     ),
                                   ],
@@ -172,7 +166,8 @@ class _RegistrationViewState extends State<RegistrationView> {
                           'Experience exceptional dining at its finest',
                           style: GoogleFonts.outfit(
                             fontSize: 16.sp,
-                            color: RegistrationScreen.lightIndigo,
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.7),
                             height: 1.5,
                           ),
                         ),
@@ -187,8 +182,8 @@ class _RegistrationViewState extends State<RegistrationView> {
                             borderRadius: BorderRadius.circular(24.r),
                             boxShadow: [
                               BoxShadow(
-                                color: RegistrationScreen.primaryIndigo
-                                    .withValues(alpha: 0.06),
+                                color:
+                                    colorScheme.primary.withValues(alpha: 0.06),
                                 blurRadius: 24,
                                 offset: const Offset(0, 12),
                                 spreadRadius: 0,
@@ -223,7 +218,8 @@ class _RegistrationViewState extends State<RegistrationView> {
                                 text: "Already have an account? ",
                                 style: GoogleFonts.outfit(
                                   fontSize: 14.sp,
-                                  color: RegistrationScreen.lightIndigo,
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.7),
                                 ),
                                 children: [
                                   TextSpan(
@@ -231,7 +227,7 @@ class _RegistrationViewState extends State<RegistrationView> {
                                     style: GoogleFonts.outfit(
                                       fontSize: 14.sp,
                                       fontWeight: FontWeight.w600,
-                                      color: RegistrationScreen.primaryIndigo,
+                                      color: colorScheme.primary,
                                     ),
                                   ),
                                 ],

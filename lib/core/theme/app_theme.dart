@@ -53,7 +53,7 @@ class AppTheme {
         scrim: AppColors.black,
         shadow: AppColors.black,
       ),
-      textTheme: GoogleFonts.robotoTextTheme().copyWith(
+      textTheme: GoogleFonts.outfitTextTheme().copyWith(
         displayLarge: const TextStyle(
           fontSize: 57,
           fontWeight: FontWeight.w400,
@@ -202,7 +202,7 @@ class AppTheme {
         scrim: AppColors.black,
         shadow: AppColors.black,
       ),
-      textTheme: GoogleFonts.robotoTextTheme().copyWith(
+      textTheme: GoogleFonts.outfitTextTheme().copyWith(
         displayLarge: const TextStyle(
           fontSize: 57,
           fontWeight: FontWeight.w400,

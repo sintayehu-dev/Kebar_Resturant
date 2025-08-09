@@ -20,11 +20,16 @@ class InvoicePage extends StatelessWidget {
     final textTheme = theme.textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+          tooltip: 'Back',
+        ),
         title: Text('Invoice ${invoice.invoiceNumber}'),
-        backgroundColor: AppColors.surfaceColor,
-        foregroundColor: AppColors.deepBrown,
+        backgroundColor: theme.colorScheme.surface,
+        foregroundColor: theme.colorScheme.onSurface,
         elevation: 0,
         actions: [
           IconButton(
@@ -41,7 +46,7 @@ class InvoicePage extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Container(
-          color: AppColors.white,
+          color: theme.colorScheme.surface,
           child: Column(
             children: [
               // Invoice Header
@@ -68,7 +73,7 @@ class InvoicePage extends StatelessWidget {
                         horizontal: AppSpacing.sm,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryOrange.withValues(alpha: 0.1),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Row(
@@ -79,7 +84,7 @@ class InvoicePage extends StatelessWidget {
                               'Item',
                               style: textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.deepBrown,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -90,7 +95,7 @@ class InvoicePage extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.deepBrown,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -101,7 +106,7 @@ class InvoicePage extends StatelessWidget {
                               textAlign: TextAlign.right,
                               style: textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.deepBrown,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -113,7 +118,7 @@ class InvoicePage extends StatelessWidget {
                               textAlign: TextAlign.right,
                               style: textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.deepBrown,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -129,18 +134,18 @@ class InvoicePage extends StatelessWidget {
                     SizedBox(height: AppSpacing.lg),
 
                     // Payment summary
-                    _buildPaymentSummary(textTheme),
+                    _buildPaymentSummary(textTheme, theme),
 
                     SizedBox(height: AppSpacing.xl),
 
                     // Payment method (if available)
                     if (invoice.paymentMethod != null) ...[
-                      _buildPaymentMethod(textTheme),
+                      _buildPaymentMethod(textTheme, theme),
                       SizedBox(height: AppSpacing.lg),
                     ],
 
                     // Thank you message
-                    _buildThankYouMessage(textTheme),
+                    _buildThankYouMessage(textTheme, theme),
                   ],
                 ),
               ),
@@ -151,14 +156,14 @@ class InvoicePage extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentSummary(TextTheme textTheme) {
+  Widget _buildPaymentSummary(TextTheme textTheme, ThemeData theme) {
     return Container(
       padding: EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.lightGray.withValues(alpha: 0.3),
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: AppColors.lightGray,
+          color: theme.colorScheme.outline,
           width: 1,
         ),
       ),
@@ -169,6 +174,7 @@ class InvoicePage extends StatelessWidget {
             'Subtotal:',
             '\$${invoice.subtotal.toStringAsFixed(2)}',
             textTheme.bodyMedium,
+            theme.colorScheme.onSurface,
           ),
 
           SizedBox(height: AppSpacing.sm),
@@ -178,6 +184,7 @@ class InvoicePage extends StatelessWidget {
             'Tax (${invoice.taxRate.toStringAsFixed(1)}%):',
             '\$${invoice.taxAmount.toStringAsFixed(2)}',
             textTheme.bodyMedium,
+            theme.colorScheme.onSurface,
           ),
 
           SizedBox(height: AppSpacing.sm),
@@ -185,7 +192,7 @@ class InvoicePage extends StatelessWidget {
           // Divider
           Container(
             height: 1,
-            color: AppColors.mediumGray,
+            color: theme.colorScheme.outline,
           ),
 
           SizedBox(height: AppSpacing.sm),
@@ -196,32 +203,33 @@ class InvoicePage extends StatelessWidget {
             '\$${invoice.totalAmount.toStringAsFixed(2)}',
             textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
-              color: AppColors.primaryOrange,
+              color: theme.colorScheme.primary,
             ),
+            theme.colorScheme.onSurface,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSummaryRow(String label, String value, TextStyle? style) {
+  Widget _buildSummaryRow(String label, String value, TextStyle? style, Color? color) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: style),
-        Text(value, style: style),
+        Text(label, style: style?.copyWith(color: color)),
+        Text(value, style: style?.copyWith(color: color)),
       ],
     );
   }
 
-  Widget _buildPaymentMethod(TextTheme textTheme) {
+  Widget _buildPaymentMethod(TextTheme textTheme, ThemeData theme) {
     return Container(
       padding: EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.surfaceColor,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: AppColors.lightGray,
+          color: theme.colorScheme.outline,
           width: 1,
         ),
       ),
@@ -229,7 +237,7 @@ class InvoicePage extends StatelessWidget {
         children: [
           Icon(
             Icons.payment,
-            color: AppColors.primaryOrange,
+            color: theme.colorScheme.primary,
             size: 20,
           ),
           SizedBox(width: AppSpacing.sm),
@@ -237,13 +245,13 @@ class InvoicePage extends StatelessWidget {
             'Payment Method: ',
             style: textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w500,
-              color: AppColors.deepBrown,
+              color: theme.colorScheme.onSurface,
             ),
           ),
           Text(
             invoice.paymentMethod!,
             style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.deepBrown,
+              color: theme.colorScheme.onSurface,
             ),
           ),
         ],
@@ -251,14 +259,14 @@ class InvoicePage extends StatelessWidget {
     );
   }
 
-  Widget _buildThankYouMessage(TextTheme textTheme) {
+  Widget _buildThankYouMessage(TextTheme textTheme, ThemeData theme) {
     return Container(
       padding: EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.primaryOrange.withValues(alpha: 0.05),
+        color: theme.colorScheme.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.primaryOrange.withValues(alpha: 0.2),
+          color: theme.colorScheme.primary.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -266,7 +274,7 @@ class InvoicePage extends StatelessWidget {
         children: [
           Icon(
             Icons.favorite,
-            color: AppColors.primaryOrange,
+            color: theme.colorScheme.primary,
             size: 32,
           ),
           SizedBox(height: AppSpacing.sm),
@@ -274,7 +282,7 @@ class InvoicePage extends StatelessWidget {
             'Thank You!',
             style: textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
-              color: AppColors.primaryOrange,
+              color: theme.colorScheme.primary,
             ),
           ),
           SizedBox(height: AppSpacing.xs),
@@ -282,7 +290,7 @@ class InvoicePage extends StatelessWidget {
             'We appreciate your business and hope you enjoyed your dining experience at ${invoice.restaurantName}.',
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
-              color: AppColors.deepBrown,
+              color: theme.colorScheme.onSurface,
             ),
           ),
           SizedBox(height: AppSpacing.sm),
@@ -290,7 +298,7 @@ class InvoicePage extends StatelessWidget {
             'Please visit us again soon!',
             style: textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w500,
-              color: AppColors.primaryOrange,
+              color: theme.colorScheme.primary,
             ),
           ),
         ],
@@ -301,7 +309,7 @@ class InvoicePage extends StatelessWidget {
   void _showPrintOptions(BuildContext context) {
     // TODO: Implement print functionality
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Print functionality will be implemented'),
         duration: Duration(seconds: 2),
       ),
@@ -311,7 +319,7 @@ class InvoicePage extends StatelessWidget {
   void _shareInvoice(BuildContext context) {
     // TODO: Implement share functionality
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text('Share functionality will be implemented'),
         duration: Duration(seconds: 2),
       ),

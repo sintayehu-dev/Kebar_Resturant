@@ -9,6 +9,10 @@ import '../../../../core/constants/app_radius.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_button.dart';
 import '../../domain/entities/order.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/router/route_name.dart';
+import '../../../invoice/domain/entities/invoice.dart';
+import '../../../invoice/domain/entities/invoice_item.dart';
 
 /// OrderDetailPage displaying detailed order information with status timeline
 class OrderDetailPage extends StatelessWidget {
@@ -24,6 +28,32 @@ class OrderDetailPage extends StatelessWidget {
   final VoidCallback? onCancel;
   final VoidCallback? onReorder;
   final VoidCallback? onContactRestaurant;
+
+  Invoice _buildInvoiceFromOrder() {
+    return Invoice(
+      id: 'inv_${order.id}',
+      invoiceNumber: 'INV-${order.orderNumber}',
+      invoiceDate: order.actualDeliveryTime ?? order.orderDate,
+      items: order.items
+          .map(
+            (item) => InvoiceItem(
+              name: item.foodItem.name,
+              quantity: item.quantity,
+              unitPrice: item.foodItem.price,
+              customizations: item.customizations,
+            ),
+          )
+          .toList(),
+      subtotal: order.subtotal,
+      taxAmount: order.taxAmount,
+      totalAmount: order.totalAmount,
+      tableNumber: order.tableNumber,
+      paymentMethod: order.paymentMethod,
+      restaurantName: order.restaurantName,
+      restaurantAddress: order.restaurantAddress,
+      restaurantPhone: order.restaurantPhone,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +89,7 @@ class OrderDetailPage extends StatelessWidget {
               _buildSpecialInstructions(),
             ],
             SizedBox(height: AppSpacing.xl),
-            _buildActionButtons(),
+            _buildActionButtons(context),
             SizedBox(height: AppSpacing.lg),
           ],
         ),
@@ -515,7 +545,7 @@ class OrderDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(BuildContext context) {
     return Column(
       children: [
         if (order.status.canCancel && onCancel != null)
@@ -535,6 +565,23 @@ class OrderDetailPage extends StatelessWidget {
               label: 'Reorder',
               onPressed: onReorder!,
               backgroundColor: AppColors.primaryOrange,
+            ),
+          ),
+        ],
+        if (order.status == OrderStatus.delivered) ...[
+          SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            width: double.infinity,
+            child: AppButton(
+              label: 'View Invoice',
+              onPressed: () {
+                final invoice = _buildInvoiceFromOrder();
+                context.goNamed(
+                  RouteName.invoice,
+                  pathParameters: {'invoiceId': invoice.id},
+                  extra: {'invoice': invoice},
+                );
+              },
             ),
           ),
         ],

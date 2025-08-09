@@ -34,17 +34,18 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return BlocBuilder<LoginBloc, LoginState>(
       builder: (context, state) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Email Field
-            _buildInputLabel('Email'),
-            SizedBox(height: 8.h),
+            // Email Field (label removed, hint only)
             _buildTextField(
+              context: context,
               controller: emailController,
-              hintText: 'Enter your email',
+              hintText: 'Email',
               keyboardType: TextInputType.emailAddress,
               prefixIcon: Icons.email_outlined,
               onChanged: (value) => context.read<LoginBloc>().add(
@@ -57,12 +58,11 @@ class _LoginFormState extends State<LoginForm> {
 
             SizedBox(height: 20.h),
 
-            // Password Field
-            _buildInputLabel('Password'),
-            SizedBox(height: 8.h),
+            // Password Field (label removed, hint only)
             _buildTextField(
+              context: context,
               controller: passwordController,
-              hintText: 'Enter your password',
+              hintText: 'Password',
               obscureText: !state.showPassword,
               prefixIcon: Icons.lock_outline,
               suffixIcon: IconButton(
@@ -80,7 +80,7 @@ class _LoginFormState extends State<LoginForm> {
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
                     key: ValueKey<bool>(state.showPassword),
-                    color: const Color(0xFF3F51B5),
+                    color: colorScheme.primary,
                   ),
                 ),
                 onPressed: () => context.read<LoginBloc>().add(
@@ -112,7 +112,7 @@ class _LoginFormState extends State<LoginForm> {
                   'Forgot Password?',
                   style: GoogleFonts.outfit(
                     fontSize: 14.sp,
-                    color: const Color(0xFF3F51B5),
+                    color: colorScheme.primary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -124,18 +124,8 @@ class _LoginFormState extends State<LoginForm> {
     );
   }
 
-  Widget _buildInputLabel(String label) {
-    return Text(
-      label,
-      style: GoogleFonts.outfit(
-        fontSize: 14.sp,
-        fontWeight: FontWeight.w500,
-        color: const Color(0xFF303F9F),
-      ),
-    );
-  }
-
   Widget _buildTextField({
+    required BuildContext context,
     required TextEditingController controller,
     required String hintText,
     required IconData prefixIcon,
@@ -145,19 +135,21 @@ class _LoginFormState extends State<LoginForm> {
     bool obscureText = false,
     String? errorText,
   }) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: errorText != null
-              ? Colors.red.shade300
-              : const Color(0xFF3F51B5).withValues(alpha: 0.12),
+              ? colorScheme.error.withValues(alpha: 0.6)
+              : colorScheme.primary.withValues(alpha: 0.12),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3F51B5).withValues(alpha: 0.04),
+            color: colorScheme.primary.withValues(alpha: 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -169,24 +161,25 @@ class _LoginFormState extends State<LoginForm> {
         keyboardType: keyboardType,
         style: GoogleFonts.outfit(
           fontSize: 16.sp,
-          color: const Color(0xFF303F9F),
+          color: Theme.of(context).colorScheme.onSurface,
         ),
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: GoogleFonts.outfit(
             fontSize: 16.sp,
-            color: const Color(0xFF7986CB).withValues(alpha: 0.7),
+            color:
+                Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
           ),
           prefixIcon: Container(
             margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: const Color(0xFF3F51B5).withValues(alpha: 0.08),
+              color: colorScheme.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(
               prefixIcon,
-              color: const Color(0xFF3F51B5),
+              color: colorScheme.primary,
               size: 20.sp,
             ),
           ),
@@ -208,7 +201,7 @@ class _LoginFormState extends State<LoginForm> {
           errorText: errorText,
           errorStyle: GoogleFonts.outfit(
             fontSize: 12.sp,
-            color: Colors.red.shade400,
+            color: colorScheme.error,
           ),
         ),
         onChanged: onChanged,

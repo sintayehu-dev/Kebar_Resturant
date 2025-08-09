@@ -26,22 +26,22 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   final List<OnboardingItem> _items = [
     OnboardingItem(
-      title: 'Track Your Mood',
+      title: 'Browse the Menu',
       description:
-          'Log your daily emotions and track how you feel over time with our intuitive mood tracking system.',
-      icon: Icons.mood,
+          'Explore chef specials and curated categories. Find your favorites in seconds.',
+      icon: Icons.restaurant_menu,
     ),
     OnboardingItem(
-      title: 'Understand Patterns',
+      title: 'Order In A Tap',
       description:
-          'Discover patterns in your emotional well-being and gain insights into what affects your mood.',
-      icon: Icons.insights,
+          'Customize dishes, add to cart, and checkout securely with seamless payments.',
+      icon: Icons.shopping_cart_checkout,
     ),
     OnboardingItem(
-      title: 'Journal Your Thoughts',
+      title: 'Track Your Order',
       description:
-          'Write down your thoughts and feelings, and keep track of your emotional journey.',
-      icon: Icons.edit_note,
+          'Get real-time updates from preparation to pickup or delivery.',
+      icon: Icons.delivery_dining,
     ),
   ];
 

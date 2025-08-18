@@ -407,7 +407,7 @@ class _MenuViewState extends State<MenuView> {
   Widget _buildShimmerGridView() {
     final childAspectRatio = AppBreakpoints.responsive<double>(
       context,
-      mobile: 0.65,
+      mobile: 0.75, // Match the actual food card aspect ratio
       tablet: 0.85,
       desktop: 0.95,
       largeDesktop: 1.0,
@@ -460,8 +460,8 @@ class _MenuViewState extends State<MenuView> {
               runSpacing: AppSpacing.md,
               childAspectRatio: childAspectRatio,
               children: List.generate(6, (index) {
-                // Reduced from 8 to 6 to prevent overflow
-                return ShimmerWidgets.foodCardShimmer();
+                // Custom shimmer that matches our food card structure
+                return _buildCustomFoodCardShimmer();
               }),
             ),
           ),
@@ -492,6 +492,119 @@ class _MenuViewState extends State<MenuView> {
 
           SizedBox(height: AppSpacing.md), // Bottom padding
         ],
+      ),
+    );
+  }
+
+  /// Custom shimmer that matches our food card structure exactly
+  Widget _buildCustomFoodCardShimmer() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8.r,
+            offset: Offset(0, 2.h),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12.r),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image shimmer - Use Expanded to match food card structure
+            Expanded(
+              flex: 3, // 60% of space for image (same as food card)
+              child: Container(
+                width: double.infinity,
+                color: AppColors.lightGray,
+              ),
+            ),
+
+            // Content shimmer - Use Expanded for remaining space
+            Expanded(
+              flex: 2, // 40% of space for content (same as food card)
+              child: Padding(
+                padding: EdgeInsets.all(6.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Top section: Category and Name shimmer
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Category badge shimmer
+                        Row(
+                          children: [
+                            Container(
+                              width: 40.w,
+                              height: 12.h,
+                              decoration: BoxDecoration(
+                                color: AppColors.lightGray,
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+                            SizedBox(width: 4.w),
+                            Container(
+                              width: 20.w,
+                              height: 12.h,
+                              decoration: BoxDecoration(
+                                color: AppColors.lightGray,
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: 4.h),
+
+                        // Food name shimmer
+                        Container(
+                          width: double.infinity,
+                          height: 11.h,
+                          decoration: BoxDecoration(
+                            color: AppColors.lightGray,
+                            borderRadius: BorderRadius.circular(4.r),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    // Bottom section: Price and button shimmer
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Price shimmer
+                        Container(
+                          width: 40.w,
+                          height: 14.h,
+                          decoration: BoxDecoration(
+                            color: AppColors.lightGray,
+                            borderRadius: BorderRadius.circular(4.r),
+                          ),
+                        ),
+                        // Add button shimmer
+                        Container(
+                          width: 24.w,
+                          height: 24.h,
+                          decoration: BoxDecoration(
+                            color: AppColors.lightGray,
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

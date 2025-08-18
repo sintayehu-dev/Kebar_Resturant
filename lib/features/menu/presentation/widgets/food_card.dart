@@ -45,81 +45,60 @@ class FoodCard extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // Debug: Print available space
-              print(
-                  'FoodCard Debug - Available: ${constraints.maxWidth}x${constraints.maxHeight}');
+              // Use simpler approach with flex layout
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Food Image - Use Expanded to take available space
+                    Expanded(
+                      flex: 3, // 60% of space for image
+                      child: _buildImageSection(context, restaurantTheme),
+                    ),
 
-              // Calculate exact heights to prevent overflow
-              final imageHeight = constraints.maxHeight * 0.55; // 55% for image
-              final contentHeight =
-                  constraints.maxHeight * 0.45; // 45% for content
-
-              print(
-                  '📏 Image: ${imageHeight.toStringAsFixed(1)}h, Content: ${contentHeight.toStringAsFixed(1)}h');
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Food Image - Fixed height
-                  Container(
-                    height: imageHeight,
-                    width: double.infinity,
-                    child: _buildImageSection(context, restaurantTheme),
-                  ),
-
-                  // Food Information - Fixed height to prevent overflow
-                  Container(
-                    height: contentHeight,
-                    padding: EdgeInsets.all(4.w),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Top section: Category and Name - Fixed height
-                        Container(
-                          height: contentHeight * 0.7, // 70% of content for top
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              // Category Badge and Rating Row - Fixed height
-                              Container(
-                                height: 14.h,
-                                child: _buildCategoryAndRatingRow(
+                    // Food Information - Use Expanded for remaining space
+                    Expanded(
+                      flex: 2, // 40% of space for content
+                      child: Padding(
+                        padding: EdgeInsets.all(6.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Top section: Category and Name
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Category Badge and Rating Row
+                                _buildCategoryAndRatingRow(
                                     context, restaurantTheme),
-                              ),
 
-                              SizedBox(height: 2.h),
+                                SizedBox(height: 4.h),
 
-                              // Food Name - Fixed height
-                              Container(
-                                height: 12.h,
-                                child: Text(
+                                // Food Name
+                                Text(
                                   food.name ?? 'Unknown Item',
                                   style: theme.textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.deepBrown,
-                                    fontSize: 9.sp, // Very small font
+                                    fontSize: 11.sp,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
+                              ],
+                            ),
 
-                        // Bottom section: Price and Add to Cart - Fixed height
-                        Container(
-                          height:
-                              contentHeight * 0.3, // 30% of content for bottom
-                          child:
-                              _buildPriceAndActionRow(context, restaurantTheme),
+                            // Bottom section: Price and Add to Cart
+                            _buildPriceAndActionRow(context, restaurantTheme),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               );
             },
           ),

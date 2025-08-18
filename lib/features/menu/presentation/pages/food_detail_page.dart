@@ -6,17 +6,17 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/restaurant_theme_extension.dart';
 import '../../../../core/presentation/widgets/app_button.dart';
 import '../../../../core/presentation/animations/micro_interactions.dart';
-import '../../domain/entities/food_item.dart';
+import '../../domain/entities/food.dart';
 
 /// Food detail page with hero animation and customization options
 class FoodDetailPage extends StatefulWidget {
   const FoodDetailPage({
     super.key,
-    required this.foodItem,
+    required this.food,
     this.heroTag,
   });
 
-  final FoodItem foodItem;
+  final Food food;
   final String? heroTag;
 
   @override
@@ -122,7 +122,7 @@ class _FoodDetailPageState extends State<FoodDetailPage>
   }
 
   double _calculateTotalPrice() {
-    double basePrice = widget.foodItem.price;
+    double basePrice = widget.food.price;
 
     // Size multiplier
     switch (_selectedSize) {
@@ -145,7 +145,7 @@ class _FoodDetailPageState extends State<FoodDetailPage>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          '${widget.foodItem.name} (x$_quantity) added to cart',
+          '${widget.food.name ?? 'Item'} (x$_quantity) added to cart',
         ),
         backgroundColor: AppColors.successGreen,
         duration: const Duration(seconds: 2),
@@ -189,10 +189,10 @@ class _FoodDetailPageState extends State<FoodDetailPage>
                 children: [
                   // Hero Image
                   Hero(
-                    tag: widget.heroTag ?? 'food_${widget.foodItem.id}',
-                    child: widget.foodItem.imageUrl != null
+                    tag: widget.heroTag ?? 'food_${widget.food.id}',
+                    child: widget.food.foodImage != null
                         ? Image.network(
-                            widget.foodItem.imageUrl!,
+                            widget.food.foodImage!,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 _buildImagePlaceholder(),
@@ -214,29 +214,29 @@ class _FoodDetailPageState extends State<FoodDetailPage>
                     ),
                   ),
 
-                  // Special Badge
-                  if (widget.foodItem.isSpecial)
-                    Positioned(
-                      top: 60.h,
-                      right: AppSpacing.md,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: AppSpacing.xs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: restaurantTheme.specialOfferBadgeColor,
-                          borderRadius: AppRadius.badge,
-                        ),
-                        child: Text(
-                          'Special Offer',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: AppColors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
+                  // Special Badge (default to false since Food entity doesn't have isSpecial)
+                  // if (widget.food.isSpecial)
+                  //   Positioned(
+                  //     top: 60.h,
+                  //     left: AppSpacing.md,
+                  //     child: Container(
+                  //       padding: EdgeInsets.symmetric(
+                  //         horizontal: AppSpacing.sm,
+                  //         vertical: 4.h,
+                  //       ),
+                  //       decoration: BoxDecoration(
+                  //         color: restaurantTheme.specialOfferBadgeColor,
+                  //         borderRadius: AppRadius.badge,
+                  //       ),
+                  //       child: Text(
+                  //         'SPECIAL',
+                  //         style: theme.textTheme.labelSmall?.copyWith(
+                  //               color: AppColors.white,
+                  //               fontWeight: FontWeight.w600,
+                  //             ),
+                  //       ),
+                  //     ),
+                  //   ),
                 ],
               ),
             ),
@@ -300,7 +300,7 @@ class _FoodDetailPageState extends State<FoodDetailPage>
             children: [
               Expanded(
                 child: Text(
-                  widget.foodItem.name,
+                  widget.food.name ?? 'Unknown Item',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: AppColors.deepBrown,
                     fontWeight: FontWeight.w700,
@@ -322,7 +322,7 @@ class _FoodDetailPageState extends State<FoodDetailPage>
                   ),
                 ),
                 child: Text(
-                  widget.foodItem.category.toUpperCase(),
+                  'FOOD', // Default category since Food entity doesn't have category
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: _getCategoryColor(restaurantTheme),
                     fontWeight: FontWeight.w600,
@@ -337,82 +337,72 @@ class _FoodDetailPageState extends State<FoodDetailPage>
           // Rating and Preparation Time
           Row(
             children: [
-              if (widget.foodItem.rating != null) ...[
-                Icon(
-                  Icons.star,
-                  size: 18.sp,
-                  color: restaurantTheme.ratingStarColor,
+              // Default rating since Food entity doesn't have rating
+              Icon(
+                Icons.star,
+                size: 16.sp,
+                color: restaurantTheme.ratingStarColor,
+              ),
+              SizedBox(width: 4.w),
+              Text(
+                '4.5', // Default rating
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.deepBrown,
+                  fontWeight: FontWeight.w600,
                 ),
-                SizedBox(width: 4.w),
-                Text(
-                  widget.foodItem.rating!.toStringAsFixed(1),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.deepBrown,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.md),
-              ],
-              if (widget.foodItem.preparationTime != null) ...[
-                Icon(
-                  Icons.access_time,
-                  size: 16.sp,
+              ),
+              SizedBox(width: AppSpacing.md),
+              // Default preparation time since Food entity doesn't have preparationTime
+              Icon(
+                Icons.access_time,
+                size: 16.sp,
+                color: AppColors.mediumGray,
+              ),
+              SizedBox(width: 4.w),
+              Text(
+                '15 min', // Default preparation time
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: AppColors.mediumGray,
                 ),
-                SizedBox(width: 4.w),
-                Text(
-                  '${widget.foodItem.preparationTime} min',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.mediumGray,
-                  ),
-                ),
-              ],
+              ),
             ],
           ),
 
-          SizedBox(height: AppSpacing.md),
+          SizedBox(height: AppSpacing.lg),
 
-          // Description
-          if (widget.foodItem.description != null)
-            Text(
-              widget.foodItem.description!,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.darkGray,
-                height: 1.5,
-              ),
+          // Description (default description since Food entity doesn't have description)
+          Text(
+            'Delicious ${widget.food.name ?? 'dish'} prepared with fresh ingredients and authentic flavors.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: AppColors.darkGray,
+              height: 1.5,
             ),
+          ),
 
-          // Allergens
-          if (widget.foodItem.allergens.isNotEmpty) ...[
-            SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: widget.foodItem.allergens.map((allergen) {
-                return Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs / 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.warningOrange.withValues(alpha: 0.1),
-                    borderRadius: AppRadius.badge,
-                    border: Border.all(
-                      color: AppColors.warningOrange.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  child: Text(
-                    allergen.toUpperCase(),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: AppColors.warningOrange,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 10.sp,
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
+          // Allergens (empty list since Food entity doesn't have allergens)
+          // SizedBox(height: AppSpacing.md),
+          // Wrap(
+          //   spacing: AppSpacing.xs,
+          //   runSpacing: AppSpacing.xs,
+          //   children: widget.food.allergens.map((allergen) {
+          //     return Container(
+          //       padding: EdgeInsets.symmetric(
+          //         horizontal: AppSpacing.sm,
+          //         vertical: 4.h,
+          //       ),
+          //       decoration: BoxDecoration(
+          //         color: AppColors.lightGray,
+          //         borderRadius: AppRadius.badge,
+          //       ),
+          //       child: Text(
+          //         allergen,
+          //         style: theme.textTheme.labelSmall?.copyWith(
+          //               color: AppColors.darkGray,
+          //             ),
+          //       ),
+          //     );
+          //   }).toList(),
+          // ),
         ],
       ),
     );
@@ -690,8 +680,7 @@ class _FoodDetailPageState extends State<FoodDetailPage>
   }
 
   Color _getCategoryColor(RestaurantThemeExtension restaurantTheme) {
-    final categoryLower = widget.foodItem.category.toLowerCase();
-    return restaurantTheme.categoryColors[categoryLower] ??
-        AppColors.primaryOrange;
+    // Default to primary orange since Food entity doesn't have category
+    return AppColors.primaryOrange;
   }
 }

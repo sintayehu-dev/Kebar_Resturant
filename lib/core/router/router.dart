@@ -83,10 +83,10 @@ final router = GoRouter(
           final extra = state.extra as Map<String, dynamic>?;
 
           Widget child;
-          // If foodItem is passed via extra, use it; otherwise create from ID
-          if (extra != null && extra.containsKey('foodItem')) {
+          // If food is passed via extra, use it; otherwise create from ID
+          if (extra != null && extra.containsKey('food')) {
             child = FoodDetailPage(
-              foodItem: extra['foodItem'],
+              food: extra['food'],
               heroTag: extra['heroTag'],
             );
           } else {

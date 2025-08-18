@@ -1,20 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_radius.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/restaurant_theme_extension.dart';
+import '../../../../core/di/dependancy_manager.dart';
+import '../../../../core/presentation/animations/micro_interactions.dart';
+import '../../application/bloc/menu_categories_bloc.dart';
+import '../../domain/entities/menu_category.dart';
 
 /// Horizontal scrollable category filter chips widget
 class CategoryChips extends StatelessWidget {
   const CategoryChips({
     super.key,
-    required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
   });
 
-  final List<String> categories;
+  final String selectedCategory;
+  final Function(String) onCategorySelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => getIt<MenuCategoriesBloc>()..add(const FetchMenuCategories()),
+      child: _CategoryChipsContent(
+        selectedCategory: selectedCategory,
+        onCategorySelected: onCategorySelected,
+      ),
+    );
+  }
+}
+
+class _CategoryChipsContent extends StatelessWidget {
+  const _CategoryChipsContent({
+    required this.selectedCategory,
+    required this.onCategorySelected,
+  });
+
   final String selectedCategory;
   final Function(String) onCategorySelected;
 
@@ -23,25 +47,101 @@ class CategoryChips extends StatelessWidget {
     final theme = Theme.of(context);
     final restaurantTheme = theme.restaurantTheme;
 
-    return Container(
-      height: 50.h,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: AppSpacing.horizontalMd,
-        itemCount: categories.length,
-        separatorBuilder: (context, index) => SizedBox(width: AppSpacing.sm),
-        itemBuilder: (context, index) {
-          final category = categories[index];
-          final isSelected = category == selectedCategory;
-
-          return _CategoryChip(
-            category: category,
-            isSelected: isSelected,
-            onTap: () => onCategorySelected(category),
-            restaurantTheme: restaurantTheme,
-            theme: theme,
+    return BlocBuilder<MenuCategoriesBloc, MenuCategoriesState>(
+      builder: (context, state) {
+        if (state.isLoading) {
+          return Container(
+            height: 50.h,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: AppSpacing.horizontalMd,
+              itemCount: 4, // Show 4 shimmer chips while loading
+              separatorBuilder: (context, index) => SizedBox(width: AppSpacing.sm),
+              itemBuilder: (context, index) {
+                return _ShimmerCategoryChip();
+              },
+            ),
           );
-        },
+        }
+
+        if (state.hasError) {
+          return Container(
+            height: 50.h,
+            child: Center(
+              child: Text(
+                'Failed to load categories',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.errorRed,
+                ),
+              ),
+            ),
+          );
+        }
+
+        // Add "All" category at the beginning
+        final allCategories = ['All', ...state.categories.map((cat) => cat.name)];
+        
+        return Container(
+          height: 50.h,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: AppSpacing.horizontalMd,
+            itemCount: allCategories.length,
+            separatorBuilder: (context, index) => SizedBox(width: AppSpacing.sm),
+            itemBuilder: (context, index) {
+              final category = allCategories[index];
+              final isSelected = category == selectedCategory;
+
+              return _CategoryChip(
+                category: category,
+                isSelected: isSelected,
+                onTap: () => onCategorySelected(category),
+                restaurantTheme: restaurantTheme,
+                theme: theme,
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ShimmerCategoryChip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MicroInteractions.shimmerLoading(
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: AppRadius.chip,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 16.sp,
+              height: 16.sp,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            SizedBox(width: AppSpacing.xs),
+            Container(
+              width: 60.w,
+              height: 16.sp,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -240,6 +340,10 @@ class _CategoryChipState extends State<_CategoryChip>
         return Icons.lunch_dining;
       case 'seafood':
         return Icons.set_meal;
+      case 'lunch':
+        return Icons.lunch_dining;
+      case 'breakfast':
+        return Icons.breakfast_dining;
       default:
         return Icons.restaurant;
     }

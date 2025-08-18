@@ -292,8 +292,8 @@ class _MenuViewState extends State<MenuView> {
                 );
               }
 
-              // Show load more button if we have foods and not in error state
-              if (foods.isNotEmpty && !state.hasError) {
+              // Show load more button only if there are more items to load
+              if (foods.isNotEmpty && !state.hasError && !state.hasReachedMax) {
                 return Padding(
                   padding: AppSpacing.paddingMd,
                   child: Center(

@@ -32,3 +32,42 @@ Map<String, dynamic> _$$FoodImplToJson(_$FoodImpl instance) =>
       'food_id': instance.foodId,
       'menu_id': instance.menuId,
     };
+
+_$PaginationImpl _$$PaginationImplFromJson(Map<String, dynamic> json) =>
+    _$PaginationImpl(
+      page: (json['page'] as num).toInt(),
+      limit: (json['limit'] as num).toInt(),
+      total: (json['total'] as num).toInt(),
+      totalPages: (json['total_pages'] as num).toInt(),
+      hasNext: json['has_next'] as bool,
+      hasPrev: json['has_prev'] as bool,
+      nextPage: (json['next_page'] as num?)?.toInt(),
+      prevPage: (json['prev_page'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$$PaginationImplToJson(_$PaginationImpl instance) =>
+    <String, dynamic>{
+      'page': instance.page,
+      'limit': instance.limit,
+      'total': instance.total,
+      'total_pages': instance.totalPages,
+      'has_next': instance.hasNext,
+      'has_prev': instance.hasPrev,
+      'next_page': instance.nextPage,
+      'prev_page': instance.prevPage,
+    };
+
+_$FoodResponseImpl _$$FoodResponseImplFromJson(Map<String, dynamic> json) =>
+    _$FoodResponseImpl(
+      data: (json['data'] as List<dynamic>)
+          .map((e) => Food.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      pagination:
+          Pagination.fromJson(json['pagination'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$$FoodResponseImplToJson(_$FoodResponseImpl instance) =>
+    <String, dynamic>{
+      'data': instance.data,
+      'pagination': instance.pagination,
+    };

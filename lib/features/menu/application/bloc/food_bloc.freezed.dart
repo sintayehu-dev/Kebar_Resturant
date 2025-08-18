@@ -18,29 +18,32 @@ final _privateConstructorUsedError = UnsupportedError(
 mixin _$FoodEvent {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() fetchFood,
+    required TResult Function(int? page, int? limit) fetchFood,
     required TResult Function() loadMoreFood,
-    required TResult Function() refreshFood,
-    required TResult Function(String query) searchFood,
-    required TResult Function(String categoryId) getFoodByCategory,
+    required TResult Function(int? limit) refreshFood,
+    required TResult Function(String query, int? page, int? limit) searchFood,
+    required TResult Function(String categoryId, int? page, int? limit)
+        getFoodByCategory,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? fetchFood,
+    TResult? Function(int? page, int? limit)? fetchFood,
     TResult? Function()? loadMoreFood,
-    TResult? Function()? refreshFood,
-    TResult? Function(String query)? searchFood,
-    TResult? Function(String categoryId)? getFoodByCategory,
+    TResult? Function(int? limit)? refreshFood,
+    TResult? Function(String query, int? page, int? limit)? searchFood,
+    TResult? Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
   }) =>
       throw _privateConstructorUsedError;
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? fetchFood,
+    TResult Function(int? page, int? limit)? fetchFood,
     TResult Function()? loadMoreFood,
-    TResult Function()? refreshFood,
-    TResult Function(String query)? searchFood,
-    TResult Function(String categoryId)? getFoodByCategory,
+    TResult Function(int? limit)? refreshFood,
+    TResult Function(String query, int? page, int? limit)? searchFood,
+    TResult Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
     required TResult orElse(),
   }) =>
       throw _privateConstructorUsedError;
@@ -99,6 +102,8 @@ abstract class _$$FetchFoodImplCopyWith<$Res> {
   factory _$$FetchFoodImplCopyWith(
           _$FetchFoodImpl value, $Res Function(_$FetchFoodImpl) then) =
       __$$FetchFoodImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int? page, int? limit});
 }
 
 /// @nodoc
@@ -111,63 +116,99 @@ class __$$FetchFoodImplCopyWithImpl<$Res>
 
   /// Create a copy of FoodEvent
   /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? page = freezed,
+    Object? limit = freezed,
+  }) {
+    return _then(_$FetchFoodImpl(
+      page: freezed == page
+          ? _value.page
+          : page // ignore: cast_nullable_to_non_nullable
+              as int?,
+      limit: freezed == limit
+          ? _value.limit
+          : limit // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
 }
 
 /// @nodoc
 
 class _$FetchFoodImpl implements FetchFood {
-  const _$FetchFoodImpl();
+  const _$FetchFoodImpl({this.page, this.limit});
+
+  @override
+  final int? page;
+  @override
+  final int? limit;
 
   @override
   String toString() {
-    return 'FoodEvent.fetchFood()';
+    return 'FoodEvent.fetchFood(page: $page, limit: $limit)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$FetchFoodImpl);
+        (other.runtimeType == runtimeType &&
+            other is _$FetchFoodImpl &&
+            (identical(other.page, page) || other.page == page) &&
+            (identical(other.limit, limit) || other.limit == limit));
   }
 
   @override
-  int get hashCode => runtimeType.hashCode;
+  int get hashCode => Object.hash(runtimeType, page, limit);
+
+  /// Create a copy of FoodEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$FetchFoodImplCopyWith<_$FetchFoodImpl> get copyWith =>
+      __$$FetchFoodImplCopyWithImpl<_$FetchFoodImpl>(this, _$identity);
 
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() fetchFood,
+    required TResult Function(int? page, int? limit) fetchFood,
     required TResult Function() loadMoreFood,
-    required TResult Function() refreshFood,
-    required TResult Function(String query) searchFood,
-    required TResult Function(String categoryId) getFoodByCategory,
+    required TResult Function(int? limit) refreshFood,
+    required TResult Function(String query, int? page, int? limit) searchFood,
+    required TResult Function(String categoryId, int? page, int? limit)
+        getFoodByCategory,
   }) {
-    return fetchFood();
+    return fetchFood(page, limit);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? fetchFood,
+    TResult? Function(int? page, int? limit)? fetchFood,
     TResult? Function()? loadMoreFood,
-    TResult? Function()? refreshFood,
-    TResult? Function(String query)? searchFood,
-    TResult? Function(String categoryId)? getFoodByCategory,
+    TResult? Function(int? limit)? refreshFood,
+    TResult? Function(String query, int? page, int? limit)? searchFood,
+    TResult? Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
   }) {
-    return fetchFood?.call();
+    return fetchFood?.call(page, limit);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? fetchFood,
+    TResult Function(int? page, int? limit)? fetchFood,
     TResult Function()? loadMoreFood,
-    TResult Function()? refreshFood,
-    TResult Function(String query)? searchFood,
-    TResult Function(String categoryId)? getFoodByCategory,
+    TResult Function(int? limit)? refreshFood,
+    TResult Function(String query, int? page, int? limit)? searchFood,
+    TResult Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
     required TResult orElse(),
   }) {
     if (fetchFood != null) {
-      return fetchFood();
+      return fetchFood(page, limit);
     }
     return orElse();
   }
@@ -214,7 +255,17 @@ class _$FetchFoodImpl implements FetchFood {
 }
 
 abstract class FetchFood implements FoodEvent {
-  const factory FetchFood() = _$FetchFoodImpl;
+  const factory FetchFood({final int? page, final int? limit}) =
+      _$FetchFoodImpl;
+
+  int? get page;
+  int? get limit;
+
+  /// Create a copy of FoodEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$FetchFoodImplCopyWith<_$FetchFoodImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
@@ -258,11 +309,12 @@ class _$LoadMoreFoodImpl implements LoadMoreFood {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() fetchFood,
+    required TResult Function(int? page, int? limit) fetchFood,
     required TResult Function() loadMoreFood,
-    required TResult Function() refreshFood,
-    required TResult Function(String query) searchFood,
-    required TResult Function(String categoryId) getFoodByCategory,
+    required TResult Function(int? limit) refreshFood,
+    required TResult Function(String query, int? page, int? limit) searchFood,
+    required TResult Function(String categoryId, int? page, int? limit)
+        getFoodByCategory,
   }) {
     return loadMoreFood();
   }
@@ -270,11 +322,12 @@ class _$LoadMoreFoodImpl implements LoadMoreFood {
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? fetchFood,
+    TResult? Function(int? page, int? limit)? fetchFood,
     TResult? Function()? loadMoreFood,
-    TResult? Function()? refreshFood,
-    TResult? Function(String query)? searchFood,
-    TResult? Function(String categoryId)? getFoodByCategory,
+    TResult? Function(int? limit)? refreshFood,
+    TResult? Function(String query, int? page, int? limit)? searchFood,
+    TResult? Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
   }) {
     return loadMoreFood?.call();
   }
@@ -282,11 +335,12 @@ class _$LoadMoreFoodImpl implements LoadMoreFood {
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? fetchFood,
+    TResult Function(int? page, int? limit)? fetchFood,
     TResult Function()? loadMoreFood,
-    TResult Function()? refreshFood,
-    TResult Function(String query)? searchFood,
-    TResult Function(String categoryId)? getFoodByCategory,
+    TResult Function(int? limit)? refreshFood,
+    TResult Function(String query, int? page, int? limit)? searchFood,
+    TResult Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
     required TResult orElse(),
   }) {
     if (loadMoreFood != null) {
@@ -345,6 +399,8 @@ abstract class _$$RefreshFoodImplCopyWith<$Res> {
   factory _$$RefreshFoodImplCopyWith(
           _$RefreshFoodImpl value, $Res Function(_$RefreshFoodImpl) then) =
       __$$RefreshFoodImplCopyWithImpl<$Res>;
+  @useResult
+  $Res call({int? limit});
 }
 
 /// @nodoc
@@ -357,63 +413,91 @@ class __$$RefreshFoodImplCopyWithImpl<$Res>
 
   /// Create a copy of FoodEvent
   /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? limit = freezed,
+  }) {
+    return _then(_$RefreshFoodImpl(
+      limit: freezed == limit
+          ? _value.limit
+          : limit // ignore: cast_nullable_to_non_nullable
+              as int?,
+    ));
+  }
 }
 
 /// @nodoc
 
 class _$RefreshFoodImpl implements RefreshFood {
-  const _$RefreshFoodImpl();
+  const _$RefreshFoodImpl({this.limit});
+
+  @override
+  final int? limit;
 
   @override
   String toString() {
-    return 'FoodEvent.refreshFood()';
+    return 'FoodEvent.refreshFood(limit: $limit)';
   }
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is _$RefreshFoodImpl);
+        (other.runtimeType == runtimeType &&
+            other is _$RefreshFoodImpl &&
+            (identical(other.limit, limit) || other.limit == limit));
   }
 
   @override
-  int get hashCode => runtimeType.hashCode;
+  int get hashCode => Object.hash(runtimeType, limit);
+
+  /// Create a copy of FoodEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$RefreshFoodImplCopyWith<_$RefreshFoodImpl> get copyWith =>
+      __$$RefreshFoodImplCopyWithImpl<_$RefreshFoodImpl>(this, _$identity);
 
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() fetchFood,
+    required TResult Function(int? page, int? limit) fetchFood,
     required TResult Function() loadMoreFood,
-    required TResult Function() refreshFood,
-    required TResult Function(String query) searchFood,
-    required TResult Function(String categoryId) getFoodByCategory,
+    required TResult Function(int? limit) refreshFood,
+    required TResult Function(String query, int? page, int? limit) searchFood,
+    required TResult Function(String categoryId, int? page, int? limit)
+        getFoodByCategory,
   }) {
-    return refreshFood();
+    return refreshFood(limit);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? fetchFood,
+    TResult? Function(int? page, int? limit)? fetchFood,
     TResult? Function()? loadMoreFood,
-    TResult? Function()? refreshFood,
-    TResult? Function(String query)? searchFood,
-    TResult? Function(String categoryId)? getFoodByCategory,
+    TResult? Function(int? limit)? refreshFood,
+    TResult? Function(String query, int? page, int? limit)? searchFood,
+    TResult? Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
   }) {
-    return refreshFood?.call();
+    return refreshFood?.call(limit);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? fetchFood,
+    TResult Function(int? page, int? limit)? fetchFood,
     TResult Function()? loadMoreFood,
-    TResult Function()? refreshFood,
-    TResult Function(String query)? searchFood,
-    TResult Function(String categoryId)? getFoodByCategory,
+    TResult Function(int? limit)? refreshFood,
+    TResult Function(String query, int? page, int? limit)? searchFood,
+    TResult Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
     required TResult orElse(),
   }) {
     if (refreshFood != null) {
-      return refreshFood();
+      return refreshFood(limit);
     }
     return orElse();
   }
@@ -460,7 +544,15 @@ class _$RefreshFoodImpl implements RefreshFood {
 }
 
 abstract class RefreshFood implements FoodEvent {
-  const factory RefreshFood() = _$RefreshFoodImpl;
+  const factory RefreshFood({final int? limit}) = _$RefreshFoodImpl;
+
+  int? get limit;
+
+  /// Create a copy of FoodEvent
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$RefreshFoodImplCopyWith<_$RefreshFoodImpl> get copyWith =>
+      throw _privateConstructorUsedError;
 }
 
 /// @nodoc
@@ -469,7 +561,7 @@ abstract class _$$SearchFoodImplCopyWith<$Res> {
           _$SearchFoodImpl value, $Res Function(_$SearchFoodImpl) then) =
       __$$SearchFoodImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({String query});
+  $Res call({String query, int? page, int? limit});
 }
 
 /// @nodoc
@@ -486,12 +578,22 @@ class __$$SearchFoodImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? query = null,
+    Object? page = freezed,
+    Object? limit = freezed,
   }) {
     return _then(_$SearchFoodImpl(
       null == query
           ? _value.query
           : query // ignore: cast_nullable_to_non_nullable
               as String,
+      page: freezed == page
+          ? _value.page
+          : page // ignore: cast_nullable_to_non_nullable
+              as int?,
+      limit: freezed == limit
+          ? _value.limit
+          : limit // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -499,14 +601,18 @@ class __$$SearchFoodImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$SearchFoodImpl implements SearchFood {
-  const _$SearchFoodImpl(this.query);
+  const _$SearchFoodImpl(this.query, {this.page, this.limit});
 
   @override
   final String query;
+  @override
+  final int? page;
+  @override
+  final int? limit;
 
   @override
   String toString() {
-    return 'FoodEvent.searchFood(query: $query)';
+    return 'FoodEvent.searchFood(query: $query, page: $page, limit: $limit)';
   }
 
   @override
@@ -514,11 +620,13 @@ class _$SearchFoodImpl implements SearchFood {
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is _$SearchFoodImpl &&
-            (identical(other.query, query) || other.query == query));
+            (identical(other.query, query) || other.query == query) &&
+            (identical(other.page, page) || other.page == page) &&
+            (identical(other.limit, limit) || other.limit == limit));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, query);
+  int get hashCode => Object.hash(runtimeType, query, page, limit);
 
   /// Create a copy of FoodEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -531,39 +639,42 @@ class _$SearchFoodImpl implements SearchFood {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() fetchFood,
+    required TResult Function(int? page, int? limit) fetchFood,
     required TResult Function() loadMoreFood,
-    required TResult Function() refreshFood,
-    required TResult Function(String query) searchFood,
-    required TResult Function(String categoryId) getFoodByCategory,
+    required TResult Function(int? limit) refreshFood,
+    required TResult Function(String query, int? page, int? limit) searchFood,
+    required TResult Function(String categoryId, int? page, int? limit)
+        getFoodByCategory,
   }) {
-    return searchFood(query);
+    return searchFood(query, page, limit);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? fetchFood,
+    TResult? Function(int? page, int? limit)? fetchFood,
     TResult? Function()? loadMoreFood,
-    TResult? Function()? refreshFood,
-    TResult? Function(String query)? searchFood,
-    TResult? Function(String categoryId)? getFoodByCategory,
+    TResult? Function(int? limit)? refreshFood,
+    TResult? Function(String query, int? page, int? limit)? searchFood,
+    TResult? Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
   }) {
-    return searchFood?.call(query);
+    return searchFood?.call(query, page, limit);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? fetchFood,
+    TResult Function(int? page, int? limit)? fetchFood,
     TResult Function()? loadMoreFood,
-    TResult Function()? refreshFood,
-    TResult Function(String query)? searchFood,
-    TResult Function(String categoryId)? getFoodByCategory,
+    TResult Function(int? limit)? refreshFood,
+    TResult Function(String query, int? page, int? limit)? searchFood,
+    TResult Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
     required TResult orElse(),
   }) {
     if (searchFood != null) {
-      return searchFood(query);
+      return searchFood(query, page, limit);
     }
     return orElse();
   }
@@ -610,9 +721,12 @@ class _$SearchFoodImpl implements SearchFood {
 }
 
 abstract class SearchFood implements FoodEvent {
-  const factory SearchFood(final String query) = _$SearchFoodImpl;
+  const factory SearchFood(final String query,
+      {final int? page, final int? limit}) = _$SearchFoodImpl;
 
   String get query;
+  int? get page;
+  int? get limit;
 
   /// Create a copy of FoodEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -627,7 +741,7 @@ abstract class _$$GetFoodByCategoryImplCopyWith<$Res> {
           $Res Function(_$GetFoodByCategoryImpl) then) =
       __$$GetFoodByCategoryImplCopyWithImpl<$Res>;
   @useResult
-  $Res call({String categoryId});
+  $Res call({String categoryId, int? page, int? limit});
 }
 
 /// @nodoc
@@ -644,12 +758,22 @@ class __$$GetFoodByCategoryImplCopyWithImpl<$Res>
   @override
   $Res call({
     Object? categoryId = null,
+    Object? page = freezed,
+    Object? limit = freezed,
   }) {
     return _then(_$GetFoodByCategoryImpl(
       null == categoryId
           ? _value.categoryId
           : categoryId // ignore: cast_nullable_to_non_nullable
               as String,
+      page: freezed == page
+          ? _value.page
+          : page // ignore: cast_nullable_to_non_nullable
+              as int?,
+      limit: freezed == limit
+          ? _value.limit
+          : limit // ignore: cast_nullable_to_non_nullable
+              as int?,
     ));
   }
 }
@@ -657,14 +781,18 @@ class __$$GetFoodByCategoryImplCopyWithImpl<$Res>
 /// @nodoc
 
 class _$GetFoodByCategoryImpl implements GetFoodByCategory {
-  const _$GetFoodByCategoryImpl(this.categoryId);
+  const _$GetFoodByCategoryImpl(this.categoryId, {this.page, this.limit});
 
   @override
   final String categoryId;
+  @override
+  final int? page;
+  @override
+  final int? limit;
 
   @override
   String toString() {
-    return 'FoodEvent.getFoodByCategory(categoryId: $categoryId)';
+    return 'FoodEvent.getFoodByCategory(categoryId: $categoryId, page: $page, limit: $limit)';
   }
 
   @override
@@ -673,11 +801,13 @@ class _$GetFoodByCategoryImpl implements GetFoodByCategory {
         (other.runtimeType == runtimeType &&
             other is _$GetFoodByCategoryImpl &&
             (identical(other.categoryId, categoryId) ||
-                other.categoryId == categoryId));
+                other.categoryId == categoryId) &&
+            (identical(other.page, page) || other.page == page) &&
+            (identical(other.limit, limit) || other.limit == limit));
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, categoryId);
+  int get hashCode => Object.hash(runtimeType, categoryId, page, limit);
 
   /// Create a copy of FoodEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -691,39 +821,42 @@ class _$GetFoodByCategoryImpl implements GetFoodByCategory {
   @override
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
-    required TResult Function() fetchFood,
+    required TResult Function(int? page, int? limit) fetchFood,
     required TResult Function() loadMoreFood,
-    required TResult Function() refreshFood,
-    required TResult Function(String query) searchFood,
-    required TResult Function(String categoryId) getFoodByCategory,
+    required TResult Function(int? limit) refreshFood,
+    required TResult Function(String query, int? page, int? limit) searchFood,
+    required TResult Function(String categoryId, int? page, int? limit)
+        getFoodByCategory,
   }) {
-    return getFoodByCategory(categoryId);
+    return getFoodByCategory(categoryId, page, limit);
   }
 
   @override
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
-    TResult? Function()? fetchFood,
+    TResult? Function(int? page, int? limit)? fetchFood,
     TResult? Function()? loadMoreFood,
-    TResult? Function()? refreshFood,
-    TResult? Function(String query)? searchFood,
-    TResult? Function(String categoryId)? getFoodByCategory,
+    TResult? Function(int? limit)? refreshFood,
+    TResult? Function(String query, int? page, int? limit)? searchFood,
+    TResult? Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
   }) {
-    return getFoodByCategory?.call(categoryId);
+    return getFoodByCategory?.call(categoryId, page, limit);
   }
 
   @override
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
-    TResult Function()? fetchFood,
+    TResult Function(int? page, int? limit)? fetchFood,
     TResult Function()? loadMoreFood,
-    TResult Function()? refreshFood,
-    TResult Function(String query)? searchFood,
-    TResult Function(String categoryId)? getFoodByCategory,
+    TResult Function(int? limit)? refreshFood,
+    TResult Function(String query, int? page, int? limit)? searchFood,
+    TResult Function(String categoryId, int? page, int? limit)?
+        getFoodByCategory,
     required TResult orElse(),
   }) {
     if (getFoodByCategory != null) {
-      return getFoodByCategory(categoryId);
+      return getFoodByCategory(categoryId, page, limit);
     }
     return orElse();
   }
@@ -770,10 +903,12 @@ class _$GetFoodByCategoryImpl implements GetFoodByCategory {
 }
 
 abstract class GetFoodByCategory implements FoodEvent {
-  const factory GetFoodByCategory(final String categoryId) =
-      _$GetFoodByCategoryImpl;
+  const factory GetFoodByCategory(final String categoryId,
+      {final int? page, final int? limit}) = _$GetFoodByCategoryImpl;
 
   String get categoryId;
+  int? get page;
+  int? get limit;
 
   /// Create a copy of FoodEvent
   /// with the given fields replaced by the non-null parameter values.
@@ -789,6 +924,12 @@ mixin _$FoodState {
   bool get isLoadingMore => throw _privateConstructorUsedError;
   bool get hasError => throw _privateConstructorUsedError;
   String get errorMessage => throw _privateConstructorUsedError;
+  Pagination? get pagination => throw _privateConstructorUsedError;
+  int get currentPage => throw _privateConstructorUsedError;
+  int get pageSize => throw _privateConstructorUsedError;
+  bool get hasReachedMax => throw _privateConstructorUsedError;
+  String? get currentQuery => throw _privateConstructorUsedError;
+  String? get currentCategory => throw _privateConstructorUsedError;
 
   /// Create a copy of FoodState
   /// with the given fields replaced by the non-null parameter values.
@@ -807,7 +948,15 @@ abstract class $FoodStateCopyWith<$Res> {
       bool isLoading,
       bool isLoadingMore,
       bool hasError,
-      String errorMessage});
+      String errorMessage,
+      Pagination? pagination,
+      int currentPage,
+      int pageSize,
+      bool hasReachedMax,
+      String? currentQuery,
+      String? currentCategory});
+
+  $PaginationCopyWith<$Res>? get pagination;
 }
 
 /// @nodoc
@@ -830,6 +979,12 @@ class _$FoodStateCopyWithImpl<$Res, $Val extends FoodState>
     Object? isLoadingMore = null,
     Object? hasError = null,
     Object? errorMessage = null,
+    Object? pagination = freezed,
+    Object? currentPage = null,
+    Object? pageSize = null,
+    Object? hasReachedMax = null,
+    Object? currentQuery = freezed,
+    Object? currentCategory = freezed,
   }) {
     return _then(_value.copyWith(
       foods: null == foods
@@ -852,7 +1007,45 @@ class _$FoodStateCopyWithImpl<$Res, $Val extends FoodState>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String,
+      pagination: freezed == pagination
+          ? _value.pagination
+          : pagination // ignore: cast_nullable_to_non_nullable
+              as Pagination?,
+      currentPage: null == currentPage
+          ? _value.currentPage
+          : currentPage // ignore: cast_nullable_to_non_nullable
+              as int,
+      pageSize: null == pageSize
+          ? _value.pageSize
+          : pageSize // ignore: cast_nullable_to_non_nullable
+              as int,
+      hasReachedMax: null == hasReachedMax
+          ? _value.hasReachedMax
+          : hasReachedMax // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentQuery: freezed == currentQuery
+          ? _value.currentQuery
+          : currentQuery // ignore: cast_nullable_to_non_nullable
+              as String?,
+      currentCategory: freezed == currentCategory
+          ? _value.currentCategory
+          : currentCategory // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
+  }
+
+  /// Create a copy of FoodState
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $PaginationCopyWith<$Res>? get pagination {
+    if (_value.pagination == null) {
+      return null;
+    }
+
+    return $PaginationCopyWith<$Res>(_value.pagination!, (value) {
+      return _then(_value.copyWith(pagination: value) as $Val);
+    });
   }
 }
 
@@ -869,7 +1062,16 @@ abstract class _$$FoodStateImplCopyWith<$Res>
       bool isLoading,
       bool isLoadingMore,
       bool hasError,
-      String errorMessage});
+      String errorMessage,
+      Pagination? pagination,
+      int currentPage,
+      int pageSize,
+      bool hasReachedMax,
+      String? currentQuery,
+      String? currentCategory});
+
+  @override
+  $PaginationCopyWith<$Res>? get pagination;
 }
 
 /// @nodoc
@@ -890,6 +1092,12 @@ class __$$FoodStateImplCopyWithImpl<$Res>
     Object? isLoadingMore = null,
     Object? hasError = null,
     Object? errorMessage = null,
+    Object? pagination = freezed,
+    Object? currentPage = null,
+    Object? pageSize = null,
+    Object? hasReachedMax = null,
+    Object? currentQuery = freezed,
+    Object? currentCategory = freezed,
   }) {
     return _then(_$FoodStateImpl(
       foods: null == foods
@@ -912,6 +1120,30 @@ class __$$FoodStateImplCopyWithImpl<$Res>
           ? _value.errorMessage
           : errorMessage // ignore: cast_nullable_to_non_nullable
               as String,
+      pagination: freezed == pagination
+          ? _value.pagination
+          : pagination // ignore: cast_nullable_to_non_nullable
+              as Pagination?,
+      currentPage: null == currentPage
+          ? _value.currentPage
+          : currentPage // ignore: cast_nullable_to_non_nullable
+              as int,
+      pageSize: null == pageSize
+          ? _value.pageSize
+          : pageSize // ignore: cast_nullable_to_non_nullable
+              as int,
+      hasReachedMax: null == hasReachedMax
+          ? _value.hasReachedMax
+          : hasReachedMax // ignore: cast_nullable_to_non_nullable
+              as bool,
+      currentQuery: freezed == currentQuery
+          ? _value.currentQuery
+          : currentQuery // ignore: cast_nullable_to_non_nullable
+              as String?,
+      currentCategory: freezed == currentCategory
+          ? _value.currentCategory
+          : currentCategory // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -924,7 +1156,13 @@ class _$FoodStateImpl implements _FoodState {
       this.isLoading = true,
       this.isLoadingMore = false,
       this.hasError = false,
-      this.errorMessage = ''})
+      this.errorMessage = '',
+      this.pagination,
+      this.currentPage = 1,
+      this.pageSize = 10,
+      this.hasReachedMax = false,
+      this.currentQuery,
+      this.currentCategory})
       : _foods = foods;
 
   final List<Food> _foods;
@@ -948,10 +1186,25 @@ class _$FoodStateImpl implements _FoodState {
   @override
   @JsonKey()
   final String errorMessage;
+  @override
+  final Pagination? pagination;
+  @override
+  @JsonKey()
+  final int currentPage;
+  @override
+  @JsonKey()
+  final int pageSize;
+  @override
+  @JsonKey()
+  final bool hasReachedMax;
+  @override
+  final String? currentQuery;
+  @override
+  final String? currentCategory;
 
   @override
   String toString() {
-    return 'FoodState(foods: $foods, isLoading: $isLoading, isLoadingMore: $isLoadingMore, hasError: $hasError, errorMessage: $errorMessage)';
+    return 'FoodState(foods: $foods, isLoading: $isLoading, isLoadingMore: $isLoadingMore, hasError: $hasError, errorMessage: $errorMessage, pagination: $pagination, currentPage: $currentPage, pageSize: $pageSize, hasReachedMax: $hasReachedMax, currentQuery: $currentQuery, currentCategory: $currentCategory)';
   }
 
   @override
@@ -967,7 +1220,19 @@ class _$FoodStateImpl implements _FoodState {
             (identical(other.hasError, hasError) ||
                 other.hasError == hasError) &&
             (identical(other.errorMessage, errorMessage) ||
-                other.errorMessage == errorMessage));
+                other.errorMessage == errorMessage) &&
+            (identical(other.pagination, pagination) ||
+                other.pagination == pagination) &&
+            (identical(other.currentPage, currentPage) ||
+                other.currentPage == currentPage) &&
+            (identical(other.pageSize, pageSize) ||
+                other.pageSize == pageSize) &&
+            (identical(other.hasReachedMax, hasReachedMax) ||
+                other.hasReachedMax == hasReachedMax) &&
+            (identical(other.currentQuery, currentQuery) ||
+                other.currentQuery == currentQuery) &&
+            (identical(other.currentCategory, currentCategory) ||
+                other.currentCategory == currentCategory));
   }
 
   @override
@@ -977,7 +1242,13 @@ class _$FoodStateImpl implements _FoodState {
       isLoading,
       isLoadingMore,
       hasError,
-      errorMessage);
+      errorMessage,
+      pagination,
+      currentPage,
+      pageSize,
+      hasReachedMax,
+      currentQuery,
+      currentCategory);
 
   /// Create a copy of FoodState
   /// with the given fields replaced by the non-null parameter values.
@@ -994,7 +1265,13 @@ abstract class _FoodState implements FoodState {
       final bool isLoading,
       final bool isLoadingMore,
       final bool hasError,
-      final String errorMessage}) = _$FoodStateImpl;
+      final String errorMessage,
+      final Pagination? pagination,
+      final int currentPage,
+      final int pageSize,
+      final bool hasReachedMax,
+      final String? currentQuery,
+      final String? currentCategory}) = _$FoodStateImpl;
 
   @override
   List<Food> get foods;
@@ -1006,6 +1283,18 @@ abstract class _FoodState implements FoodState {
   bool get hasError;
   @override
   String get errorMessage;
+  @override
+  Pagination? get pagination;
+  @override
+  int get currentPage;
+  @override
+  int get pageSize;
+  @override
+  bool get hasReachedMax;
+  @override
+  String? get currentQuery;
+  @override
+  String? get currentCategory;
 
   /// Create a copy of FoodState
   /// with the given fields replaced by the non-null parameter values.

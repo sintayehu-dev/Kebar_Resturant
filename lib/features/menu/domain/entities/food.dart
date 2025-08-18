@@ -21,26 +21,60 @@ class Food with _$Food {
   factory Food.fromJson(Map<String, dynamic> json) => _$FoodFromJson(json);
 }
 
-class FoodResponse {
-  const FoodResponse({required this.foods});
+@freezed
+class Pagination with _$Pagination {
+  const factory Pagination({
+    required int page,
+    required int limit,
+    required int total,
+    @JsonKey(name: 'total_pages') required int totalPages,
+    @JsonKey(name: 'has_next') required bool hasNext,
+    @JsonKey(name: 'has_prev') required bool hasPrev,
+    @JsonKey(name: 'next_page') int? nextPage,
+    @JsonKey(name: 'prev_page') int? prevPage,
+  }) = _Pagination;
+
+  const Pagination._();
+
+  factory Pagination.fromJson(Map<String, dynamic> json) => _$PaginationFromJson(json);
+}
+
+@freezed
+class FoodResponse with _$FoodResponse {
+  const factory FoodResponse({
+    required List<Food> data,
+    required Pagination pagination,
+  }) = _FoodResponse;
+
+  const FoodResponse._();
+
+  factory FoodResponse.fromJson(Map<String, dynamic> json) => _$FoodResponseFromJson(json);
+
+  // Helper method to get foods list
+  List<Food> get foods => data;
+}
+
+// Legacy support for non-paginated responses
+class LegacyFoodResponse {
+  const LegacyFoodResponse({required this.foods});
 
   final List<Food> foods;
 
-  factory FoodResponse.fromJson(Map<String, dynamic> json) {
+  factory LegacyFoodResponse.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('foods')) {
       final foodsList = json['foods'] as List;
       final foods = foodsList
           .map((foodJson) => Food.fromJson(foodJson as Map<String, dynamic>))
           .toList();
-      return FoodResponse(foods: foods);
+      return LegacyFoodResponse(foods: foods);
     }
-    return const FoodResponse(foods: []);
+    return const LegacyFoodResponse(foods: []);
   }
 
-  factory FoodResponse.fromList(List<dynamic> list) {
+  factory LegacyFoodResponse.fromList(List<dynamic> list) {
     final foods = list
         .map((foodJson) => Food.fromJson(foodJson as Map<String, dynamic>))
         .toList();
-    return FoodResponse(foods: foods);
+    return LegacyFoodResponse(foods: foods);
   }
 }

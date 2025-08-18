@@ -12,30 +12,30 @@ class FoodRepositoryImpl implements FoodRepository {
   FoodRepositoryImpl(this._remoteDataSource);
 
   @override
-  Future<Either<NetworkExceptions, List<Food>>> getAllFoods() async {
+  Future<Either<NetworkExceptions, FoodResponse>> getAllFoods({required int page, required int limit}) async {
     try {
-      final foods = await _remoteDataSource.getAllFoods();
-      return Right(foods);
+      final foodResponse = await _remoteDataSource.getAllFoods(page: page, limit: limit);
+      return Right(foodResponse);
     } catch (e) {
       return Left(NetworkExceptions.getDioException(e));
     }
   }
 
   @override
-  Future<Either<NetworkExceptions, List<Food>>> getFoodsByCategory(String category) async {
+  Future<Either<NetworkExceptions, FoodResponse>> getFoodsByCategory(String category, {required int page, required int limit}) async {
     try {
-      final foods = await _remoteDataSource.getFoodsByCategory(category);
-      return Right(foods);
+      final foodResponse = await _remoteDataSource.getFoodsByCategory(category, page: page, limit: limit);
+      return Right(foodResponse);
     } catch (e) {
       return Left(NetworkExceptions.getDioException(e));
     }
   }
 
   @override
-  Future<Either<NetworkExceptions, List<Food>>> searchFoods(String query) async {
+  Future<Either<NetworkExceptions, FoodResponse>> searchFoods(String query, {required int page, required int limit}) async {
     try {
-      final foods = await _remoteDataSource.searchFoods(query);
-      return Right(foods);
+      final foodResponse = await _remoteDataSource.searchFoods(query, page: page, limit: limit);
+      return Right(foodResponse);
     } catch (e) {
       return Left(NetworkExceptions.getDioException(e));
     }

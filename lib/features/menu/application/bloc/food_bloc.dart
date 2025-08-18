@@ -40,10 +40,13 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
       return;
     }
 
+    final int page = event.page ?? 1;
+    final int limit = event.limit ?? state.pageSize;
+
     developer.log('Setting loading state', name: 'FoodBloc');
     emit(state.copyWith(isLoading: true, hasError: false, errorMessage: ''));
 
-    final result = await _foodRepository.getAllFoods();
+    final result = await _foodRepository.getAllFoods(page: page, limit: limit);
     developer.log('Repository result received', name: 'FoodBloc');
 
     await result.fold(
@@ -55,17 +58,21 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
             hasError: true,
             errorMessage: NetworkExceptions.getRawErrorMessage(failure)));
       },
-      (foods) async {
-        developer.log('Success! Foods count: ${foods.length}',
+      (foodResponse) async {
+        developer.log('Success! Foods count: ${foodResponse.foods.length}',
             name: 'FoodBloc');
         if (!emit.isDone) {
           emit(state.copyWith(
-            foods: foods,
+            foods: foodResponse.foods,
             isLoading: false,
             hasError: false,
             errorMessage: '',
+            currentPage: foodResponse.pagination.page,
+            pageSize: limit,
+            hasReachedMax: !foodResponse.pagination.hasNext,
+            pagination: foodResponse.pagination,
           ));
-          developer.log('State updated with ${foods.length} foods',
+          developer.log('State updated with ${foodResponse.foods.length} foods',
               name: 'FoodBloc');
         }
       },
@@ -76,7 +83,7 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
     LoadMoreFood event,
     Emitter<FoodState> emit,
   ) async {
-    if (state.isLoadingMore) return;
+    if (state.isLoadingMore || state.hasReachedMax) return;
 
     final connected = await AppConnectivity.connectivity();
 
@@ -92,32 +99,52 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
     emit(
         state.copyWith(isLoadingMore: true, hasError: false, errorMessage: ''));
 
-    final result = await _foodRepository.getAllFoods();
+    // Calculate next page and read limit
+    final nextPage = state.currentPage + 1;
+    final limit = state.pageSize;
 
-    await result.fold(
-      (failure) async => emit(state.copyWith(
+    try {
+      // Choose request based on current filter
+      final EitherResult = state.currentQuery != null && state.currentQuery!.isNotEmpty
+          ? await _foodRepository.searchFoods(state.currentQuery!, page: nextPage, limit: limit)
+          : (state.currentCategory != null && state.currentCategory!.isNotEmpty && state.currentCategory != 'All')
+              ? await _foodRepository.getFoodsByCategory(state.currentCategory!, page: nextPage, limit: limit)
+              : await _foodRepository.getAllFoods(page: nextPage, limit: limit);
+
+      await EitherResult.fold(
+        (failure) async => emit(state.copyWith(
+          isLoadingMore: false,
+          hasError: true,
+          errorMessage: NetworkExceptions.getRawErrorMessage(failure),
+        )),
+        (foodResponse) async {
+          if (!emit.isDone) {
+            emit(state.copyWith(
+              foods: [...state.foods, ...foodResponse.foods],
+              isLoadingMore: false,
+              hasError: false,
+              errorMessage: '',
+              currentPage: nextPage,
+              hasReachedMax: !foodResponse.pagination.hasNext,
+              pagination: foodResponse.pagination,
+            ));
+          }
+        },
+      );
+    } catch (e) {
+      emit(state.copyWith(
         isLoadingMore: false,
         hasError: true,
-        errorMessage: NetworkExceptions.getRawErrorMessage(failure),
-      )),
-      (newFoods) async {
-        if (!emit.isDone) {
-          emit(state.copyWith(
-            foods: [...state.foods, ...newFoods],
-            isLoadingMore: false,
-            hasError: false,
-            errorMessage: '',
-          ));
-        }
-      },
-    );
+        errorMessage: 'Failed to load more items',
+      ));
+    }
   }
 
   Future<void> _onRefreshFood(
     RefreshFood event,
     Emitter<FoodState> emit,
   ) async {
-    add(const FetchFood());
+    add(FetchFood(page: 1, limit: event.limit ?? state.pageSize));
   }
 
   Future<void> _onSearchFood(
@@ -135,22 +162,31 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
       return;
     }
 
+    final page = event.page ?? 1;
+    final limit = event.limit ?? state.pageSize;
+
     emit(state.copyWith(isLoading: true, hasError: false, errorMessage: ''));
 
-    final result = await _foodRepository.searchFoods(event.query);
+    final result = await _foodRepository.searchFoods(event.query, page: page, limit: limit);
 
     await result.fold(
       (failure) async => emit(state.copyWith(
           isLoading: false,
           hasError: true,
           errorMessage: NetworkExceptions.getRawErrorMessage(failure))),
-      (foods) async {
+      (foodResponse) async {
         if (!emit.isDone) {
           emit(state.copyWith(
-            foods: foods,
+            foods: foodResponse.foods,
             isLoading: false,
             hasError: false,
             errorMessage: '',
+            currentPage: foodResponse.pagination.page,
+            pageSize: limit,
+            hasReachedMax: !foodResponse.pagination.hasNext,
+            pagination: foodResponse.pagination,
+            currentQuery: event.query,
+            currentCategory: null,
           ));
         }
       },
@@ -172,22 +208,31 @@ class FoodBloc extends Bloc<FoodEvent, FoodState> {
       return;
     }
 
+    final page = event.page ?? 1;
+    final limit = event.limit ?? state.pageSize;
+
     emit(state.copyWith(isLoading: true, hasError: false, errorMessage: ''));
 
-    final result = await _foodRepository.getFoodsByCategory(event.categoryId);
+    final result = await _foodRepository.getFoodsByCategory(event.categoryId, page: page, limit: limit);
 
     await result.fold(
       (failure) async => emit(state.copyWith(
           isLoading: false,
           hasError: true,
           errorMessage: NetworkExceptions.getRawErrorMessage(failure))),
-      (foods) async {
+      (foodResponse) async {
         if (!emit.isDone) {
           emit(state.copyWith(
-            foods: foods,
+            foods: foodResponse.foods,
             isLoading: false,
             hasError: false,
             errorMessage: '',
+            currentPage: foodResponse.pagination.page,
+            pageSize: limit,
+            hasReachedMax: !foodResponse.pagination.hasNext,
+            pagination: foodResponse.pagination,
+            currentCategory: event.categoryId,
+            currentQuery: null,
           ));
         }
       },

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
@@ -6,10 +7,9 @@ import 'package:intl/intl.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_radius.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../application/bloc/user_orders_bloc.dart';
+import 'package:kebar_restaurant/core/di/dependancy_manager.dart';
 import '../../domain/entities/order.dart';
-import '../../infrastructure/datasources/mock_orders_data_source.dart';
-import '../widgets/order_tile.dart';
-import 'order_detail_page.dart';
 
 /// OrderHistoryPage displaying chronological order list with filtering
 class OrderHistoryPage extends StatefulWidget {
@@ -20,133 +20,71 @@ class OrderHistoryPage extends StatefulWidget {
 }
 
 class _OrderHistoryPageState extends State<OrderHistoryPage> {
-  List<Order> _allOrders = [];
-  List<Order> _filteredOrders = [];
+  final ScrollController _scrollController = ScrollController();
   OrderStatus? _selectedStatus;
-  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _loadOrders();
+    _scrollController.addListener(_onScroll);
   }
 
-  Future<void> _loadOrders() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    // Simulate network delay
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    setState(() {
-      _allOrders = MockOrdersDataSource.getMockOrders();
-      _filteredOrders = _allOrders;
-      _isLoading = false;
-    });
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _filterOrders(OrderStatus? status) {
     setState(() {
       _selectedStatus = status;
-      if (status == null) {
-        _filteredOrders = _allOrders;
-      } else {
-        _filteredOrders =
-            _allOrders.where((order) => order.status == status).toList();
-      }
     });
   }
 
-  Future<void> _onRefresh() async {
-    await _loadOrders();
+  Future<void> _onRefresh(BuildContext context) async {
+    context.read<UserOrdersBloc>().add(const UserOrdersEvent.refreshRequested());
   }
 
-  void _onOrderTap(Order order) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => OrderDetailPage(
-          order: order,
-          onCancel: order.status.canCancel ? () => _onCancelOrder(order) : null,
-          onReorder:
-              order.status.canReorder ? () => _onReorderOrder(order) : null,
-          onContactRestaurant: () => _onContactRestaurant(order),
-        ),
-      ),
-    );
-  }
+  void _onOrderTap(UserOrder order) {}
 
-  void _onReorderOrder(Order order) {
-    // TODO: Implement reorder functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Reordering ${order.orderNumber}...'),
-        backgroundColor: AppColors.successGreen,
-      ),
-    );
-  }
+  void _onReorderOrder(UserOrder order) {}
 
-  void _onCancelOrder(Order order) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cancel Order'),
-        content: Text(
-            'Are you sure you want to cancel order #${order.orderNumber}?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('No'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              // TODO: Implement cancel order functionality
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Order #${order.orderNumber} cancelled'),
-                  backgroundColor: AppColors.errorRed,
-                ),
-              );
-            },
-            child: const Text('Yes, Cancel'),
-          ),
-        ],
-      ),
-    );
-  }
+  void _onCancelOrder(UserOrder order) {}
 
-  void _onContactRestaurant(Order order) {
-    // TODO: Implement contact restaurant functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Calling ${order.restaurantName}...'),
-        backgroundColor: AppColors.infoBlue,
-      ),
-    );
-  }
+  void _onContactRestaurant(UserOrder order) {}
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.lightGray,
-      appBar: AppBar(
-        title: const Text('Order History'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.darkGray,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          _buildFilterChips(),
-          Expanded(
-            child: _isLoading
-                ? _buildLoadingState()
-                : _filteredOrders.isEmpty
-                    ? _buildEmptyState()
-                    : _buildOrdersList(),
-          ),
-        ],
+    return BlocProvider<UserOrdersBloc>(
+      create: (_) => getIt<UserOrdersBloc>()
+        ..add(const UserOrdersEvent.fetchRequested(page: 1, limit: 5)),
+      child: Scaffold(
+        backgroundColor: AppColors.lightGray,
+        appBar: AppBar(
+          title: const Text('Order History'),
+          backgroundColor: Colors.white,
+          foregroundColor: AppColors.darkGray,
+          elevation: 0,
+        ),
+        body: Column(
+          children: [
+            _buildFilterChips(),
+            Expanded(
+              child: BlocBuilder<UserOrdersBloc, UserOrdersState>(
+                builder: (context, state) {
+                  if (state.isLoading && state.orders.isEmpty) {
+                    return _buildLoadingState();
+                  }
+                  final filtered = _applyFilter(state.orders);
+                  if (filtered.isEmpty) {
+                    return _buildEmptyState();
+                  }
+                  return _buildOrdersList(context, state, filtered);
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -176,10 +114,15 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
               children: [
                 _buildFilterChip('All', null),
                 SizedBox(width: AppSpacing.sm),
-                ...OrderStatus.values.map((status) => Padding(
-                      padding: EdgeInsets.only(right: AppSpacing.sm),
-                      child: _buildFilterChip(status.displayName, status),
-                    )),
+                _buildFilterChip('Pending', OrderStatus.pending),
+                SizedBox(width: AppSpacing.sm),
+                _buildFilterChip('Preparing', OrderStatus.preparing),
+                SizedBox(width: AppSpacing.sm),
+                _buildFilterChip('Ready', OrderStatus.ready),
+                SizedBox(width: AppSpacing.sm),
+                _buildFilterChip('Completed', OrderStatus.delivered),
+                SizedBox(width: AppSpacing.sm),
+                _buildFilterChip('Cancelled', OrderStatus.cancelled),
               ],
             ),
           ),
@@ -308,30 +251,31 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     );
   }
 
-  Widget _buildOrdersList() {
+  Widget _buildOrdersList(BuildContext context, UserOrdersState state, List<UserOrder> filtered) {
     return RefreshIndicator(
-      onRefresh: _onRefresh,
+      onRefresh: () => _onRefresh(context),
       color: AppColors.primaryOrange,
       child: ListView.builder(
         padding: EdgeInsets.only(
           top: AppSpacing.sm,
           bottom: AppSpacing.xl,
         ),
-        itemCount: _buildGroupedOrders().length,
+        controller: _scrollController,
+        itemCount: _buildGroupedOrders(filtered).length + (state.isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
-          final group = _buildGroupedOrders()[index];
+          if (index >= _buildGroupedOrders(filtered).length) {
+            return const Padding(
+              padding: EdgeInsets.all(16.0),
+              child: Center(child: CircularProgressIndicator(color: AppColors.primaryOrange)),
+            );
+          }
+          final group = _buildGroupedOrders(filtered)[index];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildDateHeader(group['date'] as String),
-              ...(group['orders'] as List<Order>)
-                  .map<Widget>((Order order) => OrderTile(
-                        order: order,
-                        onTap: () => _onOrderTap(order),
-                        onReorder: order.status.canReorder
-                            ? () => _onReorderOrder(order)
-                            : null,
-                      )),
+              ...(group['orders'] as List<UserOrder>)
+                  .map<Widget>((UserOrder order) => _UserOrderTile(order: order, onTap: _onOrderTap)),
               SizedBox(height: AppSpacing.sm),
             ],
           );
@@ -357,20 +301,18 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     );
   }
 
-  List<Map<String, dynamic>> _buildGroupedOrders() {
-    final Map<String, List<Order>> groupedOrders = {};
+  List<Map<String, dynamic>> _buildGroupedOrders(List<UserOrder> orders) {
+    final Map<String, List<UserOrder>> groupedOrders = {};
 
-    for (final order in _filteredOrders) {
-      final dateKey = _getDateKey(order.orderDate);
-      if (groupedOrders[dateKey] == null) {
-        groupedOrders[dateKey] = [];
-      }
+    for (final order in orders) {
+      final dateKey = _getDateKey(order.orderDate ?? DateTime.now());
+      groupedOrders.putIfAbsent(dateKey, () => <UserOrder>[]);
       groupedOrders[dateKey]!.add(order);
     }
 
     // Sort orders within each group by date (newest first)
-    for (final orders in groupedOrders.values) {
-      orders.sort((a, b) => b.orderDate.compareTo(a.orderDate));
+    for (final list in groupedOrders.values) {
+      list.sort((a, b) => (b.orderDate ?? DateTime(1970)).compareTo(a.orderDate ?? DateTime(1970)));
     }
 
     // Convert to list and sort by date (newest first)
@@ -413,5 +355,189 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     } catch (e) {
       return a.compareTo(b);
     }
+  }
+
+  List<UserOrder> _applyFilter(List<UserOrder> orders) {
+    if (_selectedStatus == null) return orders;
+    return orders
+        .where((o) => _statusFromString(o.orderStatus).name == _selectedStatus!.name)
+        .toList();
+  }
+
+  void _onScroll() {
+    final bloc = context.read<UserOrdersBloc>();
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      bloc.add(const UserOrdersEvent.loadMoreRequested());
+    }
+  }
+}
+
+class _UserOrderTile extends StatelessWidget {
+  const _UserOrderTile({required this.order, required this.onTap});
+
+  final UserOrder order;
+  final void Function(UserOrder) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = _statusFromString(order.orderStatus);
+    final dateText = DateFormat('MMM dd, yyyy – hh:mm a').format((order.orderDate ?? DateTime.now()).toLocal());
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      child: InkWell(
+        borderRadius: AppRadius.card,
+        onTap: () => onTap(order),
+        child: Card(
+          elevation: 1.5,
+          shadowColor: Colors.black12,
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryOrange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    HugeIcons.strokeRoundedShoppingBag01,
+                    color: AppColors.primaryOrange,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '#${order.orderId}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.darkGray,
+                              ),
+                            ),
+                          ),
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: _statusColor(status).withOpacity(0.12),
+                              borderRadius: AppRadius.chip,
+                            ),
+                            child: Text(
+                              status.displayName,
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.w600,
+                                color: _statusColor(status),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: AppSpacing.xs),
+                      Row(
+                        children: [
+                          Icon(HugeIcons.strokeRoundedCalendar01, size: 16.sp, color: AppColors.mediumGray),
+                          SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              dateText,
+                              style: TextStyle(fontSize: 12.sp, color: AppColors.mediumGray),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(HugeIcons.strokeRoundedRestaurant01, size: 16.sp, color: AppColors.mediumGray),
+                          SizedBox(width: 6),
+                          Text(
+                            order.tableId != null ? (order.tableId!) : 'No table',
+                            style: TextStyle(fontSize: 12.sp, color: AppColors.mediumGray),
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: AppColors.darkGray.withOpacity(0.04),
+                              borderRadius: AppRadius.chip,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.receipt_long, size: 16.sp, color: AppColors.darkGray),    
+                                SizedBox(width: 6),
+                                Text(
+                                  order.orderTotal.toStringAsFixed(2),
+                                  style: TextStyle(
+                                    fontSize: 13.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.darkGray,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+OrderStatus _statusFromString(String? status) {
+  switch ((status ?? '').toLowerCase()) {
+    case 'pending':
+      return OrderStatus.pending;
+    case 'confirmed':
+      return OrderStatus.confirmed;
+    case 'preparing':
+      return OrderStatus.preparing;
+    case 'ready':
+      return OrderStatus.ready;
+    case 'delivered':
+      return OrderStatus.delivered;
+    case 'completed':
+      return OrderStatus.delivered;
+    case 'cancelled':
+    case 'canceled':
+      return OrderStatus.cancelled;
+    default:
+      return OrderStatus.pending;
+  }
+}
+
+Color _statusColor(OrderStatus status) {
+  switch (status) {
+    case OrderStatus.pending:
+      return AppColors.infoBlue;
+    case OrderStatus.confirmed:
+      return AppColors.primaryOrange;
+    case OrderStatus.preparing:
+      return Colors.amber;
+    case OrderStatus.ready:
+      return AppColors.successGreen;
+    case OrderStatus.delivered:
+      return AppColors.successGreen;
+    case OrderStatus.cancelled:
+      return AppColors.errorRed;
   }
 }

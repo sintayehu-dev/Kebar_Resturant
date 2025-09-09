@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:go_router/go_router.dart';
@@ -10,9 +11,12 @@ import '../../../../core/presentation/widgets/responsive_layout.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_button.dart';
 import '../../domain/entities/cart_item.dart';
+import '../../domain/services/cart_service.dart';
 import '../../infrastructure/datasources/mock_cart_data_source.dart';
 import '../widgets/cart_item_tile.dart';
 import '../widgets/cart_summary.dart';
+import 'package:kebar_restaurant/features/orders/application/bloc/order_bloc.dart';
+import 'package:kebar_restaurant/features/table_reservation/application/bloc/table_bloc.dart';
 
 /// Page that displays the user's cart with item management and checkout functionality
 class CartPage extends StatefulWidget {
@@ -46,10 +50,37 @@ class _CartPageState extends State<CartPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.surfaceColor,
-      appBar: _buildAppBar(context),
-      body: _cartItems.isEmpty ? _buildEmptyCart(context) : _buildCartContent(),
+    return BlocListener<OrderBloc, OrderState>(
+      listenWhen: (prev, curr) => prev.isSubmitting != curr.isSubmitting || prev.hasError != curr.hasError || prev.createdOrder != curr.createdOrder,
+      listener: (context, state) {
+        setState(() {
+          _isCheckingOut = state.isSubmitting;
+        });
+        if (!state.isSubmitting && state.hasError && state.errorMessage.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage),
+              backgroundColor: AppColors.errorRed,
+            ),
+          );
+        }
+        if (!state.isSubmitting && !state.hasError && state.createdOrder != null) {
+          final createdOrderId = state.createdOrder!.orderId;
+          final items = List<CartItem>.from(_cartItems);
+          // Clear cart after order creation
+          CartService.clearCart();
+          _loadCartItems();
+          context.go('/add-order-items', extra: {
+            'orderId': createdOrderId,
+            'items': items,
+          });
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surfaceColor,
+        appBar: _buildAppBar(context),
+        body: _cartItems.isEmpty ? _buildEmptyCart(context) : _buildCartContent(),
+      ),
     );
   }
 
@@ -332,74 +363,87 @@ class _CartPageState extends State<CartPage> {
   }
 
   void _proceedToCheckout() {
-    setState(() {
-      _isCheckingOut = true;
-    });
+    if (_cartItems.isEmpty) return;
+    setState(() => _isCheckingOut = true);
 
-    // Simulate checkout process
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) {
-        setState(() {
-          _isCheckingOut = false;
-        });
+    final total = _subtotal - _discount + _tax + _deliveryFee;
+    final generatedOrderId = 'order-${DateTime.now().millisecondsSinceEpoch}';
+    print('[Cart] proceedToCheckout -> items:${_cartItems.length} total:${total.toStringAsFixed(2)} orderId:$generatedOrderId');
 
-        // Show success dialog
-        _showCheckoutSuccessDialog();
-      }
-    });
-  }
+    // Try to get a table from TableBloc (available tables)
+    TableBloc? tableBloc;
+    try {
+      tableBloc = context.read<TableBloc>();
+    } catch (_) {
+      tableBloc = null;
+    }
+    print('[Cart] TableBloc present: ${tableBloc != null}');
 
-  void _showCheckoutSuccessDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderLg,
-        ),
-        title: Row(
-          children: [
-            Icon(
-              HugeIcons.strokeRoundedCheckmarkCircle02,
-              color: AppColors.successGreen,
-              size: 24.sp,
+    if (tableBloc != null && tableBloc.state.tables.isNotEmpty) {
+      final tableId = tableBloc.state.tables.first.tableId;
+      print('[Cart] Using existing tables from TableBloc -> picked:$tableId count:${tableBloc.state.tables.length}');
+      _dispatchCreateOrder(generatedOrderId, tableId, total);
+      return;
+    }
+
+    if (tableBloc != null) {
+      // fetch available tables then listen once for the first result (empty or not)
+      print('[Cart] No tables in state. Dispatching fetchAvailableTables()');
+      context.read<TableBloc>().add(const TableEvent.fetchAvailableTables());
+      tableBloc.stream
+          .firstWhere((s) => !s.isLoading) // Wait for loading to complete
+          .timeout(const Duration(seconds: 10)) // Add timeout
+          .then((s) {
+        print('[Cart] Received available tables -> count:${s.tables.length}');
+        if (s.tables.isNotEmpty) {
+          final picked = s.tables.first.tableId;
+          print('[Cart] Picked table -> $picked. Dispatching createOrder');
+          _dispatchCreateOrder(generatedOrderId, picked, total);
+        } else {
+          // No available tables, show error message
+          print('[Cart] No available tables found');
+          setState(() => _isCheckingOut = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('No available tables at the moment. All tables are currently occupied.'),
+              backgroundColor: AppColors.errorRed,
+              duration: const Duration(seconds: 4),
             ),
-            SizedBox(width: AppSpacing.sm),
-            const Text('Order Placed!'),
-          ],
-        ),
-        content: const Text(
-          'Your order has been successfully placed. You will receive a confirmation shortly.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              MockCartDataSource.clearCart();
-              context.pop(); // Close dialog
-              context.go('/orders'); // Navigate to orders page
-            },
-            child: Text(
-              'View Orders',
-              style: TextStyle(color: AppColors.primaryOrange),
-            ),
+          );
+        }
+      }).catchError((error) {
+        print('[Cart] Error fetching tables: $error');
+        setState(() => _isCheckingOut = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Unable to check table availability. Please try again later.'),
+            backgroundColor: AppColors.errorRed,
+            duration: const Duration(seconds: 4),
           ),
-          SizedBox(
-            width: 140.w,
-            child: AppButton(
-              label: 'Continue Shopping',
-              onPressed: () {
-                MockCartDataSource.clearCart();
-                context.pop(); // Close dialog
-                context.go('/menu'); // Navigate to menu
-              },
-              backgroundColor: AppColors.primaryOrange,
-              textColor: AppColors.white,
-            ),
-          ),
-        ],
+        );
+      });
+      return;
+    }
+
+    // Fallback when TableBloc isn't available
+    setState(() => _isCheckingOut = false);
+    print('[Cart] TableBloc not found. Showing snackbar error.');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('No tables available; open Tables and try again'),
+        backgroundColor: AppColors.errorRed,
       ),
     );
   }
+
+  void _dispatchCreateOrder(String orderId, String tableId, double total) {
+    context.read<OrderBloc>().add(OrderEvent.createOrderRequested(
+      orderId: orderId,
+      tableId: tableId,
+      orderTotal: double.parse(total.toStringAsFixed(2)),
+    ));
+  }
+
 
   void _showClearCartDialog() {
     showDialog(

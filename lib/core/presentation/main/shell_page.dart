@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kebar_restaurant/core/constants/restaurant_constants.dart';
 import 'package:kebar_restaurant/core/theme/restaurant_theme_extension.dart';
 import 'package:kebar_restaurant/core/router/route_name.dart';
+import 'package:kebar_restaurant/features/cart/presentation/widgets/cart_icon_button.dart';
 
 class ShellPage extends StatefulWidget {
   const ShellPage({
@@ -21,8 +22,6 @@ class _ShellPageState extends State<ShellPage>
     with WidgetsBindingObserver, TickerProviderStateMixin {
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
-  int _cartItemCount =
-      0; // Mock cart item count - would be managed by state management
 
   @override
   void initState() {
@@ -43,8 +42,6 @@ class _ShellPageState extends State<ShellPage>
       curve: Curves.easeInOut,
     ));
 
-    // Mock cart item count - in real app this would come from cart state
-    _cartItemCount = 3;
   }
 
   @override
@@ -155,79 +152,34 @@ class _ShellPageState extends State<ShellPage>
 
   Widget _buildCartButton(
       BuildContext context, RestaurantThemeExtension restaurantTheme) {
-    final theme = Theme.of(context);
-
-    return Semantics(
-      label: 'Shopping cart',
-      hint: _cartItemCount > 0
-          ? 'Cart has $_cartItemCount items. Tap to view cart'
-          : 'Cart is empty. Tap to view cart',
-      button: true,
-      child: InkWell(
-        onTap: _onCartTap,
-        borderRadius: BorderRadius.circular(28.r),
-        child: Container(
-          width: 56.w,
-          height: 56.h,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                restaurantTheme.navigationActiveColor,
-                restaurantTheme.navigationActiveColor.withValues(alpha: 0.8),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: restaurantTheme.navigationActiveColor
-                    .withValues(alpha: 0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+    return Container(
+      width: 56.w,
+      height: 56.h,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            restaurantTheme.navigationActiveColor,
+            restaurantTheme.navigationActiveColor.withValues(alpha: 0.8),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: restaurantTheme.navigationActiveColor
+                .withValues(alpha: 0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
           ),
-          child: Stack(
-            children: [
-              Center(
-                child: Icon(
-                  Icons.shopping_cart_outlined,
-                  color: Colors.white,
-                  size: 24.sp,
-                  semanticLabel: 'Cart icon',
-                ),
-              ),
-              if (_cartItemCount > 0)
-                Positioned(
-                  right: 8.w,
-                  top: 8.h,
-                  child: Container(
-                    padding: EdgeInsets.all(4.w),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.error,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 2,
-                      ),
-                    ),
-                    constraints: BoxConstraints(
-                      minWidth: 20.w,
-                      minHeight: 20.h,
-                    ),
-                    child: Text(
-                      _cartItemCount > 99 ? '99+' : _cartItemCount.toString(),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10.sp,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-            ],
+        ],
+      ),
+      child: ClipOval(
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: _onCartTap,
+            child: const CartIconButton(),
           ),
         ),
       ),

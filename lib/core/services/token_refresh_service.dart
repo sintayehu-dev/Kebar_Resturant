@@ -9,32 +9,41 @@ import 'package:kebar_restaurant/features/auth/domain/entities/login/login_respo
 class TokenRefreshService {
   final Dio _dio = Dio(BaseOptions(
     baseUrl: AppConstants.baseUrl,
-    connectTimeout: const Duration(seconds: 30),
-    receiveTimeout: const Duration(seconds: 30),
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 10),
+    sendTimeout: const Duration(seconds: 10),
   ));
 
   bool _isRefreshing = false;
+  Future<String?>? _inflightRefresh;
 
   /// Refresh the access token using the refresh token
   Future<String?> refreshAccessToken() async {
-    if (_isRefreshing) {
-      // Wait for ongoing refresh
-      await Future.doWhile(() => _isRefreshing);
-      return LocalStorage.instance.getAccessToken();
+    // Share in-flight refresh to prevent stacking
+    if (_inflightRefresh != null) {
+      return _inflightRefresh;
+    }
+
+    final refreshToken = LocalStorage.instance.getRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) {
+      log('No refresh token available');
+      return null;
     }
 
     _isRefreshing = true;
+    _inflightRefresh = _performRefresh(refreshToken);
+    try {
+      return await _inflightRefresh;
+    } finally {
+      _isRefreshing = false;
+      _inflightRefresh = null;
+    }
+  }
+
+  Future<String?> _performRefresh(String refreshToken) async {
+    log('Attempting to refresh access token...');
 
     try {
-      final refreshToken = LocalStorage.instance.getRefreshToken();
-      if (refreshToken == null) {
-        log('No refresh token available');
-        _isRefreshing = false;
-        return null;
-      }
-
-      log('Attempting to refresh access token...');
-
       final response = await _dio.post(
         '/auth/refresh',
         data: {
@@ -65,11 +74,9 @@ class TokenRefreshService {
         await LocalStorage.instance.setUserData(userData);
 
         log('Token refreshed successfully');
-        _isRefreshing = false;
         return loginResponse.token;
       } else {
         log('Token refresh failed with status: ${response.statusCode}');
-        _isRefreshing = false;
         return null;
       }
     } on DioException catch (e) {
@@ -81,11 +88,9 @@ class TokenRefreshService {
         await LocalStorage.instance.clearUserSession();
       }
 
-      _isRefreshing = false;
       return null;
     } catch (e) {
       log('Unexpected error during token refresh: $e');
-      _isRefreshing = false;
       return null;
     }
   }

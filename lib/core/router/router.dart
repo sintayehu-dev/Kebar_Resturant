@@ -13,11 +13,17 @@ import 'package:kebar_restaurant/core/presentation/main/main_screen.dart';
 import 'package:kebar_restaurant/core/presentation/main/shell_page.dart';
 
 import 'package:kebar_restaurant/features/table_reservation/presentation/pages/table_reservation_page.dart';
+// duplicate imports removed
+import 'package:kebar_restaurant/features/table_reservation/application/bloc/table_bloc.dart';
 import 'package:kebar_restaurant/features/menu/presentation/pages/menu_page.dart';
 import 'package:kebar_restaurant/features/menu/presentation/pages/food_detail_page.dart';
 import 'package:kebar_restaurant/features/cart/presentation/pages/cart_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kebar_restaurant/core/di/dependancy_manager.dart';
+import 'package:kebar_restaurant/features/orders/application/bloc/order_bloc.dart';
 import 'package:kebar_restaurant/features/orders/presentation/pages/order_history_page.dart';
 import 'package:kebar_restaurant/features/orders/presentation/pages/order_detail_page.dart';
+import 'package:kebar_restaurant/features/orders/presentation/pages/add_order_items_page.dart';
 import 'package:kebar_restaurant/features/invoice/presentation/pages/invoice_page.dart';
 import 'package:kebar_restaurant/features/profile/presentation/pages/profile_page.dart';
 import 'package:kebar_restaurant/features/profile/presentation/pages/update_profile_page.dart';
@@ -95,7 +101,7 @@ final router = GoRouter(
             WidgetsBinding.instance.addPostFrameCallback((_) {
               context.go('/${RouteName.menu}');
             });
-            child = const SizedBox.shrink();
+            child = const _Empty();
           }
 
           return state.slideFromBottom(child);
@@ -124,7 +130,7 @@ final router = GoRouter(
             WidgetsBinding.instance.addPostFrameCallback((_) {
               context.go('/${RouteName.orderHistory}');
             });
-            child = const SizedBox.shrink();
+            child = const _Empty();
           }
 
           return state.slideFromRight(child);
@@ -148,7 +154,7 @@ final router = GoRouter(
             WidgetsBinding.instance.addPostFrameCallback((_) {
               context.go('/${RouteName.orderHistory}');
             });
-            child = const SizedBox.shrink();
+            child = const _Empty();
           }
 
           return state.slideFromRight(child);
@@ -159,15 +165,48 @@ final router = GoRouter(
       GoRoute(
         name: RouteName.cart,
         path: '/${RouteName.cart}',
-        pageBuilder: (context, state) => state.slideFromRight(const CartPage()),
+        pageBuilder: (context, state) {
+          final widget = MultiBlocProvider(
+            providers: [
+              BlocProvider<OrderBloc>(create: (_) => getIt<OrderBloc>()),
+              BlocProvider<TableBloc>(create: (_) => getIt<TableBloc>()),
+            ],
+            child: const CartPage(),
+          );
+          return state.slideFromRight(widget);
+        },
+      ),
+
+      // Add Order Items page
+      GoRoute(
+        name: 'addOrderItems',
+        path: '/add-order-items',
+        pageBuilder: (context, state) {
+          final extra = (state.extra as Map<String, dynamic>?) ?? {};
+          final orderId = extra['orderId'] as String?;
+          final items = extra['items'];
+          final widget = BlocProvider<OrderBloc>(
+            create: (_) => getIt<OrderBloc>(),
+            child: AddOrderItemsPage(
+              orderId: orderId ?? '',
+              items: items,
+            ),
+          );
+          return state.slideFromRight(widget);
+        },
       ),
 
       // Table Reservation with slide transition
       GoRoute(
         name: RouteName.tableReservation,
         path: '/${RouteName.tableReservation}',
-        pageBuilder: (context, state) =>
-            state.slideFromRight(const TableReservationPage()),
+        pageBuilder: (context, state) {
+          final widget = BlocProvider<TableBloc>(
+            create: (_) => getIt<TableBloc>(),
+            child: const TableReservationPage(),
+          );
+          return state.slideFromRight(widget);
+        },
       ),
 
       // Settings
@@ -243,3 +282,9 @@ final router = GoRouter(
         builder: (context, state) => const UpdateProfilePage(),
       ),
     ]);
+
+class _Empty extends StatelessWidget {
+  const _Empty();
+  @override
+  Widget build(BuildContext context) => Container();
+}

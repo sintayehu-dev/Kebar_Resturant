@@ -26,50 +26,53 @@ class TokenInterceptor extends Interceptor {
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401) {
-      final data = err.response?.data;
-      String message = '';
-      if (data is Map && data['message'] is String) {
-        message = data['message'] as String;
-      } else if (data is String) {
-        message = data;
-      }
-      // Only treat as session expired if the message indicates so
-      final lowerMsg = message.toLowerCase();
-      if (lowerMsg.contains('token') || lowerMsg.contains('expired') || lowerMsg.contains('unauthorized')) {
-        // Try to refresh the token
-        final tokenRefreshService = getIt<TokenRefreshService>();
-        final newToken = await tokenRefreshService.refreshAccessToken();
-        if (newToken != null && newToken.isNotEmpty) {
-          // Retry the original request with the new token
-          final options = err.requestOptions;
-          options.headers['Authorization'] = 'Bearer $newToken';
-          try {
-            final response = await dio.fetch(options);
-            if (response != null) {
-              return handler.resolve(response);
-            }
-          } catch (e) {
-            // If retry fails, fall through to logout
-          }
-        }
-        // If refresh fails, clear session and navigate to login
-        await LocalStorage.instance.clearUserSession();
-        final context = NavigationService.currentContext;
-        if (context != null) {
-          final isOnLoginScreen = ModalRoute.of(context)?.settings.name == RouteName.login;
-          if (!isOnLoginScreen) {
-            AppHelpers.showCheckFlash(
-              context,
-              'Session expired. Please login again.',
-            );
-            context.goNamed(RouteName.login);
-          }
-        }
-        return;
-      } else {
-        // Not a session error, just pass the error to the UI
+      // Only handle 401s for requests that were actually sent with an Authorization header
+      // to avoid treating login/register credential errors as session expiry.
+      final authHeader = (err.requestOptions.headers['Authorization'] as String?);
+      final sentWithBearer = authHeader != null && authHeader.startsWith('Bearer ');
+      if (!requireAuth || !sentWithBearer) {
         return handler.next(err);
       }
+      // Treat any 401 on protected requests as an auth failure: try refresh once, then logout.
+      // Prevent infinite retry loops
+      final alreadyRetried = err.requestOptions.extra['retryAttempted'] == true;
+      if (!alreadyRetried) {
+        try {
+          final tokenRefreshService = getIt<TokenRefreshService>();
+          final newToken = await tokenRefreshService.refreshAccessToken();
+          if (newToken != null && newToken.isNotEmpty) {
+            final options = err.requestOptions;
+            options.headers['Authorization'] = 'Bearer $newToken';
+            options.extra['retryAttempted'] = true;
+            final response = await dio.fetch(options);
+            return handler.resolve(response);
+          }
+        } catch (_) {
+          // ignore and fall through to logout
+        }
+      }
+
+      // Refresh failed or second 401: clear session and navigate to login
+      await LocalStorage.instance.clearUserSession();
+
+      final context = NavigationService.currentContext;
+      if (context != null) {
+        final isOnLoginScreen = ModalRoute.of(context)?.settings.name == RouteName.login;
+        if (!isOnLoginScreen) {
+          AppHelpers.showCheckFlash(
+            context,
+            'Session expired. Please login again.',
+          );
+          context.goNamed(RouteName.login);
+        }
+      } else {
+        // Fallback: attempt navigation via global router if registered
+        try {
+          final router = getIt<GoRouter>();
+          router.goNamed(RouteName.login);
+        } catch (_) {}
+      }
+      return;
     }
     return handler.next(err);
   }

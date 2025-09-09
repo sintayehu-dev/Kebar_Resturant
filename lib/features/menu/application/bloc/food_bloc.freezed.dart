@@ -1159,7 +1159,7 @@ class _$FoodStateImpl implements _FoodState {
       this.errorMessage = '',
       this.pagination,
       this.currentPage = 1,
-      this.pageSize = 10,
+      this.pageSize = 5,
       this.hasReachedMax = false,
       this.currentQuery,
       this.currentCategory})

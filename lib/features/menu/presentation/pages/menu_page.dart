@@ -4,12 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_breakpoints.dart';
 import '../../../../core/presentation/widgets/responsive_layout.dart';
-import '../../../../core/presentation/widgets/shimmer_widgets.dart' hide Column;
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/di/dependancy_manager.dart';
 import 'dart:developer' as developer;
 import '../../domain/entities/food.dart';
 import '../../application/bloc/food_bloc.dart';
+import '../../../cart/domain/services/cart_service.dart';
 import '../widgets/widgets.dart';
 import 'food_detail_page.dart';
 
@@ -96,14 +96,11 @@ class _MenuViewState extends State<MenuView> {
   }
 
   void _onAddToCart(Food item) {
-    // TODO: Add to cart functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${item.name} added to cart'),
-        backgroundColor: AppColors.successGreen,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    // Add to cart using CartService
+    CartService.addToCart(food: item, quantity: 1);
+    
+    // Show success message
+    CartService.showAddToCartSuccess(context, item.name ?? 'Item', 1);
   }
 
   @override

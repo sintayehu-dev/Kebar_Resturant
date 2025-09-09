@@ -7,6 +7,7 @@ import '../../../../core/theme/restaurant_theme_extension.dart';
 import '../../../../core/presentation/widgets/app_button.dart';
 import '../../../../core/presentation/animations/micro_interactions.dart';
 import '../../domain/entities/food.dart';
+import '../../../cart/domain/services/cart_service.dart';
 
 /// Food detail page with hero animation and customization options
 class FoodDetailPage extends StatefulWidget {
@@ -141,16 +142,22 @@ class _FoodDetailPageState extends State<FoodDetailPage>
   }
 
   void _addToCart() {
-    // TODO: Implement add to cart functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${widget.food.name ?? 'Item'} (x$_quantity) added to cart',
-        ),
-        backgroundColor: AppColors.successGreen,
-        duration: const Duration(seconds: 2),
-      ),
+    // Add to cart using CartService with customizations
+    CartService.addToCart(
+      food: widget.food,
+      quantity: _quantity,
+      customizations: _selectedExtras,
+      specialInstructions: _specialRequests.isNotEmpty ? _specialRequests : null,
     );
+    
+    // Show success message
+    CartService.showAddToCartSuccess(
+      context, 
+      widget.food.name ?? 'Item', 
+      _quantity,
+    );
+    
+    // Close the detail page
     Navigator.of(context).pop();
   }
 

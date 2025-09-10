@@ -8,6 +8,7 @@ import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:kebar_restaurant/core/di/dependancy_manager.dart';
 import 'package:kebar_restaurant/core/router/route_name.dart';
 import 'package:kebar_restaurant/features/auth/application/verification/bloc/otp_verification_bloc.dart';
+import 'package:kebar_restaurant/core/utils/app_helpers.dart';
 
 class OTPVerificationScreen extends StatelessWidget {
   const OTPVerificationScreen({
@@ -103,12 +104,7 @@ class _OTPVerificationBodyState extends State<OTPVerificationBody> {
         }
 
         if (state.resendSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Verification code resent successfully'),
-              backgroundColor: Colors.green,
-            ),
-          );
+          AppHelpers.showCheckFlash(context, 'Verification code resent successfully');
           _startResendTimer();
         }
       },

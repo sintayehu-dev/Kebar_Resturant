@@ -17,6 +17,7 @@ import '../widgets/cart_item_tile.dart';
 import '../widgets/cart_summary.dart';
 import 'package:kebar_restaurant/features/orders/application/bloc/order_bloc.dart';
 import 'package:kebar_restaurant/features/table_reservation/application/bloc/table_bloc.dart';
+import '../../../../core/utils/app_helpers.dart';
 
 /// Page that displays the user's cart with item management and checkout functionality
 class CartPage extends StatefulWidget {
@@ -57,12 +58,7 @@ class _CartPageState extends State<CartPage> {
           _isCheckingOut = state.isSubmitting;
         });
         if (!state.isSubmitting && state.hasError && state.errorMessage.isNotEmpty) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage),
-              backgroundColor: AppColors.errorRed,
-            ),
-          );
+          AppHelpers.showErrorFlash(context, state.errorMessage);
         }
         if (!state.isSubmitting && !state.hasError && state.createdOrder != null) {
           final createdOrderId = state.createdOrder!.orderId;
@@ -77,9 +73,9 @@ class _CartPageState extends State<CartPage> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.surfaceColor,
-        appBar: _buildAppBar(context),
-        body: _cartItems.isEmpty ? _buildEmptyCart(context) : _buildCartContent(),
+      backgroundColor: AppColors.surfaceColor,
+      appBar: _buildAppBar(context),
+      body: _cartItems.isEmpty ? _buildEmptyCart(context) : _buildCartContent(),
       ),
     );
   }
@@ -284,35 +280,7 @@ class _CartPageState extends State<CartPage> {
     MockCartDataSource.removeFromCart(itemId);
     _loadCartItems();
 
-    // Show snackbar
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Item removed from cart'),
-        backgroundColor: AppColors.darkGray,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderMd,
-        ),
-        action: SnackBarAction(
-          label: 'Undo',
-          textColor: AppColors.primaryOrange,
-          onPressed: () {
-            // In a real app, you would restore the item here
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content:
-                    const Text('Undo functionality would be implemented here'),
-                backgroundColor: AppColors.primaryOrange,
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.borderMd,
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
+    AppHelpers.showCheckFlash(context, 'Item removed from cart');
   }
 
   void _applyPromoCode(String promoCode) {
@@ -332,32 +300,13 @@ class _CartPageState extends State<CartPage> {
         _discount = discount;
 
         // Show success message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                'Promo code applied! You saved \$${discount.toStringAsFixed(2)}'),
-            backgroundColor: AppColors.successGreen,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.borderMd,
-            ),
-          ),
-        );
+        AppHelpers.showCheckFlash(context, 'Promo code applied! You saved \$${discount.toStringAsFixed(2)}');
       } else {
         _appliedPromoCode = null;
         _discount = 0.0;
 
         // Show error message
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Invalid promo code. Please try again.'),
-            backgroundColor: AppColors.errorRed,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.borderMd,
-            ),
-          ),
-        );
+        AppHelpers.showErrorFlash(context, 'Invalid promo code. Please try again.');
       }
     });
   }
@@ -403,24 +352,12 @@ class _CartPageState extends State<CartPage> {
           // No available tables, show error message
           print('[Cart] No available tables found');
           setState(() => _isCheckingOut = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Text('No available tables at the moment. All tables are currently occupied.'),
-              backgroundColor: AppColors.errorRed,
-              duration: const Duration(seconds: 4),
-            ),
-          );
+          AppHelpers.showErrorFlash(context, 'No available tables at the moment. All tables are currently occupied.');
         }
       }).catchError((error) {
         print('[Cart] Error fetching tables: $error');
         setState(() => _isCheckingOut = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Unable to check table availability. Please try again later.'),
-            backgroundColor: AppColors.errorRed,
-            duration: const Duration(seconds: 4),
-          ),
-        );
+        AppHelpers.showErrorFlash(context, 'Unable to check table availability. Please try again later.');
       });
       return;
     }
@@ -428,12 +365,7 @@ class _CartPageState extends State<CartPage> {
     // Fallback when TableBloc isn't available
     setState(() => _isCheckingOut = false);
     print('[Cart] TableBloc not found. Showing snackbar error.');
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('No tables available; open Tables and try again'),
-        backgroundColor: AppColors.errorRed,
-      ),
-    );
+    AppHelpers.showErrorFlash(context, 'No tables available; open Tables and try again');
   }
 
   void _dispatchCreateOrder(String orderId, String tableId, double total) {
@@ -483,16 +415,7 @@ class _CartPageState extends State<CartPage> {
                 _loadCartItems();
                 context.pop();
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Cart cleared successfully'),
-                    backgroundColor: AppColors.darkGray,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: AppRadius.borderMd,
-                    ),
-                  ),
-                );
+                AppHelpers.showCheckFlash(context, 'Cart cleared successfully');
               },
               backgroundColor: AppColors.errorRed,
               textColor: AppColors.white,

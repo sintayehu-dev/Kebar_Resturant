@@ -3,6 +3,7 @@ import '../../../menu/domain/entities/food.dart';
 import '../../../menu/domain/entities/food_item.dart';
 import '../entities/cart_item.dart';
 import '../../infrastructure/datasources/mock_cart_data_source.dart';
+import '../../../../core/utils/app_helpers.dart';
 
 /// Service for managing cart operations
 class CartService {
@@ -70,21 +71,7 @@ class CartService {
   
   /// Show success snackbar
   static void showAddToCartSuccess(BuildContext context, String itemName, int quantity) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$itemName (x$quantity) added to cart'),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 2),
-        action: SnackBarAction(
-          label: 'View Cart',
-          textColor: Colors.white,
-          onPressed: () {
-            // Navigate to cart page
-            // context.go('/cart'); // Uncomment when router is available
-          },
-        ),
-      ),
-    );
+    AppHelpers.showCheckFlash(context, '$itemName (x$quantity) added to cart');
   }
   
   /// Get cart item count

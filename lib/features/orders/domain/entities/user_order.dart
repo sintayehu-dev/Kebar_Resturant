@@ -104,6 +104,9 @@ OrderStatus _parseOrderStatus(String? status) {
     case 'ready':
       return OrderStatus.ready;
     case 'delivered':
+    case 'completed':  // Backend uses 'completed' instead of 'delivered'
+      return OrderStatus.delivered;
+    case 'invoiced':   // Backend has 'invoiced' status - treat as delivered
       return OrderStatus.delivered;
     case 'cancelled':
     case 'canceled':
@@ -121,6 +124,47 @@ extension UserOrderToSummary on UserOrder {
       orderDate: orderDate,
       status: _parseOrderStatus(orderStatus),
       orderTotal: orderTotal,
+      tableId: tableId,
+    );
+  }
+}
+
+/// UI-friendly order detail entity for detail screen consumption
+class OrderDetail extends Equatable {
+  const OrderDetail({
+    required this.id,
+    required this.orderId,
+    required this.orderDate,
+    required this.status,
+    required this.orderTotal,
+    required this.items,
+    this.userId,
+    this.tableId,
+  });
+
+  final int id;
+  final String orderId;
+  final DateTime? orderDate;
+  final OrderStatus status;
+  final double orderTotal;
+  final List<ApiOrderItem> items;
+  final String? userId;
+  final String? tableId;
+
+  @override
+  List<Object?> get props => [id, orderId, orderDate, status, orderTotal, items, userId, tableId];
+}
+
+extension UserOrderToDetail on UserOrder {
+  OrderDetail toDetail() {
+    return OrderDetail(
+      id: id,
+      orderId: orderId,
+      orderDate: orderDate,
+      status: _parseOrderStatus(orderStatus),
+      orderTotal: orderTotal,
+      items: (orderItems ?? const <ApiOrderItem>[]),
+      userId: userId,
       tableId: tableId,
     );
   }

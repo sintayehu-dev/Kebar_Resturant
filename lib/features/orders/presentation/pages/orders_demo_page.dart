@@ -8,6 +8,7 @@ import '../../infrastructure/datasources/mock_orders_data_source.dart';
 import '../../domain/entities/order.dart';
 import 'order_history_page.dart';
 import 'order_detail_page.dart';
+import '../../../../core/utils/app_helpers.dart';
 
 /// Demo page to showcase the Orders feature components
 class OrdersDemoPage extends StatelessWidget {
@@ -109,11 +110,6 @@ class OrdersDemoPage extends StatelessWidget {
   }
 
   void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.primaryOrange,
-      ),
-    );
+    AppHelpers.showCheckFlash(context, message);
   }
 }

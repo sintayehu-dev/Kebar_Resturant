@@ -10,6 +10,7 @@ import 'package:kebar_restaurant/core/theme/app_colors.dart';
 import 'package:kebar_restaurant/features/cart/domain/entities/cart_item.dart';
 import 'package:kebar_restaurant/features/cart/domain/services/cart_service.dart';
 import 'package:kebar_restaurant/features/orders/application/bloc/order_bloc.dart';
+import 'package:kebar_restaurant/core/utils/app_helpers.dart';
 
 class AddOrderItemsPage extends StatefulWidget {
   const AddOrderItemsPage({super.key, required this.orderId, required this.items});
@@ -147,12 +148,7 @@ class _AddOrderItemsPageState extends State<AddOrderItemsPage> {
       setState(() => _submitting = false);
       // Clear cart completely after adding items to order
       CartService.clearCart();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Items added to order successfully'),
-          backgroundColor: AppColors.successGreen,
-        ),
-      );
+      AppHelpers.showCheckFlash(context, 'Items added to order successfully');
       context.go('/orderHistory');
     }
   }

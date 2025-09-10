@@ -18,6 +18,7 @@ import '../widgets/reservation_bottom_sheet.dart';
 import '../widgets/table_card.dart';
 import 'package:kebar_restaurant/core/di/dependancy_manager.dart';
 import 'package:kebar_restaurant/features/table_reservation/domain/repositories/table_repository.dart';
+import '../../../../core/utils/app_helpers.dart';
 
 class TableReservationPage extends StatefulWidget {
   const TableReservationPage({super.key});
@@ -107,9 +108,7 @@ class _TableReservationPageState extends State<TableReservationPage> {
       body: BlocConsumer<TableBloc, TableState>(
         listener: (context, state) {
           if (state.hasError && state.errorMessage.isNotEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage)),
-            );
+            AppHelpers.showErrorFlash(context, state.errorMessage);
           }
           // Update filtered tables when state changes
           _filterTables();
@@ -126,8 +125,8 @@ class _TableReservationPageState extends State<TableReservationPage> {
 
           return SingleChildScrollView(
             child: Column(
-              children: [
-                _buildFiltersSection(theme),
+        children: [
+          _buildFiltersSection(theme),
                 _buildTablesGrid(theme),
               ],
             ),
@@ -293,23 +292,23 @@ class _TableReservationPageState extends State<TableReservationPage> {
         _buildLegend(theme),
         SizedBox(height: AppSpacing.md),
         ResponsiveContainer(
-          child: ResponsiveGrid(
-            mobileColumns: 2,
-            tabletColumns: 3,
-            desktopColumns: 4,
-            largeDesktopColumns: 5,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.md,
-            childAspectRatio: 0.85,
-            padding: AppSpacing.horizontalMd,
+            child: ResponsiveGrid(
+              mobileColumns: 2,
+              tabletColumns: 3,
+              desktopColumns: 4,
+              largeDesktopColumns: 5,
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.md,
+              childAspectRatio: 0.85,
+              padding: AppSpacing.horizontalMd,
             children: _filteredTables.map((t) {
-              return TableCard(
+                return TableCard(
                 table: t,
                 onTap: t.status == table_entity.TableStatus.available ? () => _showReservationBottomSheet(t) : null,
-              );
-            }).toList(),
+                );
+              }).toList(),
+            ),
           ),
-        ),
         SizedBox(height: AppSpacing.xl), // Add bottom padding for better scrolling
       ],
     );
@@ -444,7 +443,7 @@ class _TableReservationPageState extends State<TableReservationPage> {
     final selectedDay = DateTime(date.year, date.month, date.day);
     if (selectedDay == today) return 'Today, ${_formatDateString(date)}';
     if (selectedDay == tomorrow) return 'Tomorrow, ${_formatDateString(date)}';
-    return _formatDateString(date);
+      return _formatDateString(date);
   }
 
   String _formatDateString(DateTime date) {

@@ -25,6 +25,7 @@ import 'package:kebar_restaurant/features/orders/presentation/pages/order_histor
 import 'package:kebar_restaurant/features/orders/presentation/pages/order_detail_page.dart';
 import 'package:kebar_restaurant/features/orders/presentation/pages/add_order_items_page.dart';
 import 'package:kebar_restaurant/features/invoice/presentation/pages/invoice_page.dart';
+import 'package:kebar_restaurant/features/invoice/presentation/pages/invoice_history_page.dart';
 import 'package:kebar_restaurant/features/profile/presentation/pages/profile_page.dart';
 import 'package:kebar_restaurant/features/profile/presentation/pages/update_profile_page.dart';
 
@@ -258,6 +259,11 @@ final router = GoRouter(
                 name: RouteName.orderHistory,
                 path: '/${RouteName.orderHistory}',
                 builder: (context, state) => const OrderHistoryPage(),
+              ),
+              GoRoute(
+                name: 'invoiceHistory',
+                path: '/invoice-history',
+                builder: (context, state) => const InvoiceHistoryPage(),
               ),
             ],
           ),

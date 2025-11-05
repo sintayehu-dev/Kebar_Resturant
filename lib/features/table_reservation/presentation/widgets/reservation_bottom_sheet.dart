@@ -10,6 +10,7 @@ import '../../../../core/presentation/widgets/app_text_field.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/reservation.dart';
 import '../../domain/entities/table.dart' as table_entity;
+import '../../../../core/utils/app_helpers.dart';
 
 class ReservationBottomSheet extends StatefulWidget {
   const ReservationBottomSheet({
@@ -536,14 +537,9 @@ class _ReservationBottomSheetState extends State<ReservationBottomSheet> {
       Navigator.of(context).pop();
 
       // Show success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Table ${widget.table.number} reserved successfully for ${_formatTimeOfDay(_selectedTime!)} on ${_formatDate(_selectedDate)}',
-          ),
-          backgroundColor: AppColors.successGreen,
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppHelpers.showCheckFlash(
+        context,
+        'Table ${widget.table.number} reserved successfully for ${_formatTimeOfDay(_selectedTime!)} on ${_formatDate(_selectedDate)}',
       );
     }
   }

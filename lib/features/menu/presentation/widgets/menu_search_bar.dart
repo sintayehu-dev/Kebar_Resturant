@@ -6,7 +6,7 @@ import '../../../../core/constants/app_radius.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/presentation/widgets/app_text_field.dart';
 
-/// Search bar widget with real-time filtering and debouncing
+/// Search bar widget that triggers search only on submit
 class MenuSearchBar extends StatefulWidget {
   const MenuSearchBar({
     super.key,
@@ -59,14 +59,7 @@ class _MenuSearchBarState extends State<MenuSearchBar> {
         _hasText = hasText;
       });
     }
-
-    // Cancel previous timer
-    _debounceTimer?.cancel();
-
-    // Start new timer for debounced search
-    _debounceTimer = Timer(widget.debounceDelay, () {
-      widget.onSearchChanged(_controller.text.trim());
-    });
+    // Do NOT trigger search on text change; only on submit or search button
   }
 
   void _onFocusChanged() {
@@ -79,98 +72,137 @@ class _MenuSearchBarState extends State<MenuSearchBar> {
     widget.onSearchChanged('');
   }
 
+  void _triggerSearch() {
+    final query = _controller.text.trim();
+    if (query.isEmpty) return;
+    widget.onSearchChanged(query);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Container(
       margin: AppSpacing.horizontalMd,
-      child: Semantics(
-        label: 'Search menu items',
-        child: TextField(
-        controller: _controller,
-        focusNode: _focusNode,
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: AppColors.deepBrown,
-        ),
-        decoration: InputDecoration(
-          hintText: widget.hintText,
-          hintStyle: theme.textTheme.bodyMedium?.copyWith(
-            color: AppColors.mediumGray,
-          ),
-          prefixIcon: Icon(
-            Icons.search,
-            color: _focusNode.hasFocus
-                ? AppColors.primaryOrange
-                : AppColors.mediumGray,
-            size: 20.sp,
-          ),
-          suffixIcon: _hasText
-              ? IconButton(
-                  onPressed: _clearSearch,
-                  icon: Icon(
-                    Icons.clear,
+      child: Row(
+        children: [
+          // Text field
+          Expanded(
+            child: Semantics(
+              label: 'Search menu items',
+              child: TextField(
+                controller: _controller,
+                focusNode: _focusNode,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.deepBrown,
+                ),
+                decoration: InputDecoration(
+                  hintText: widget.hintText,
+                  hintStyle: theme.textTheme.bodyMedium?.copyWith(
                     color: AppColors.mediumGray,
-                    size: 20.sp,
                   ),
-                  tooltip: 'Clear search',
-                  splashRadius: 20.r,
-                )
-              : null,
-          filled: true,
-          fillColor: AppColors.surfaceColor,
-          border: OutlineInputBorder(
-            borderRadius: AppRadius.textField,
-            borderSide: BorderSide(
-              color: AppColors.lightGray,
-              width: 1.5,
+                  suffixIcon: _hasText
+                      ? IconButton(
+                          onPressed: _clearSearch,
+                          icon: Icon(
+                            Icons.clear,
+                            color: AppColors.primaryOrange,
+                            size: 20.sp,
+                          ),
+                          tooltip: 'Clear search',
+                          splashRadius: 20.r,
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: AppColors.surfaceColor,
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadius.textField,
+                    borderSide: BorderSide(
+                      color: AppColors.lightGray,
+                      width: 1.5,
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.textField,
+                    borderSide: BorderSide(
+                      color: AppColors.lightGray,
+                      width: 1.5,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.textField,
+                    borderSide: BorderSide(
+                      color: AppColors.primaryOrange,
+                      width: 2.0,
+                    ),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.textField,
+                    borderSide: BorderSide(
+                      color: AppColors.errorRed,
+                      width: 1.5,
+                    ),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.textField,
+                    borderSide: BorderSide(
+                      color: AppColors.errorRed,
+                      width: 2.0,
+                    ),
+                  ),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.md,
+                  ),
+                ),
+                textInputAction: TextInputAction.search,
+                onSubmitted: (value) {
+                  _debounceTimer?.cancel();
+                  _triggerSearch();
+                },
+              ),
             ),
           ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: AppRadius.textField,
-            borderSide: BorderSide(
-              color: AppColors.lightGray,
-              width: 1.5,
+
+          SizedBox(width: AppSpacing.sm),
+
+          // External search button
+          SizedBox(
+            height: 48.h,
+            width: 48.h,
+            child: ElevatedButton(
+              onPressed: _hasText ? _triggerSearch : null,
+              style: ButtonStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                backgroundColor: WidgetStateProperty.resolveWith(
+                  (states) => _hasText ? AppColors.primaryOrange : AppColors.lightGray,
+                ),
+                foregroundColor: WidgetStateProperty.resolveWith(
+                  (states) => AppColors.white,
+                ),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                overlayColor: WidgetStatePropertyAll(
+                  AppColors.primaryOrange.withValues(alpha: 0.15),
+                ),
+              ),
+              child: Icon(
+                Icons.search,
+                size: 20.sp,
+                color: _hasText ? AppColors.white : AppColors.mediumGray,
+              ),
             ),
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: AppRadius.textField,
-            borderSide: BorderSide(
-              color: AppColors.primaryOrange,
-              width: 2.0,
-            ),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: AppRadius.textField,
-            borderSide: BorderSide(
-              color: AppColors.errorRed,
-              width: 1.5,
-            ),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: AppRadius.textField,
-            borderSide: BorderSide(
-              color: AppColors.errorRed,
-              width: 2.0,
-            ),
-          ),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
-          ),
-          ),
-          textInputAction: TextInputAction.search,
-          onSubmitted: (value) {
-            _debounceTimer?.cancel();
-            widget.onSearchChanged(value.trim());
-          },
-        ),
+        ],
       ),
     );
   }
 }
 
-/// Alternative search bar widget using the existing AppTextField
+/// Alternative search bar widget using the existing AppTextField (submit-only)
 class MenuSearchBarAlt extends StatefulWidget {
   const MenuSearchBarAlt({
     super.key,
@@ -217,14 +249,7 @@ class _MenuSearchBarAltState extends State<MenuSearchBarAlt> {
         _hasText = hasText;
       });
     }
-
-    // Cancel previous timer
-    _debounceTimer?.cancel();
-
-    // Start new timer for debounced search
-    _debounceTimer = Timer(widget.debounceDelay, () {
-      widget.onSearchChanged(_controller.text.trim());
-    });
+    // Do NOT trigger search on text change
   }
 
   void _clearSearch() {
@@ -232,25 +257,63 @@ class _MenuSearchBarAltState extends State<MenuSearchBarAlt> {
     widget.onSearchChanged('');
   }
 
+  void _triggerSearch() {
+    final query = _controller.text.trim();
+    if (query.isEmpty) return;
+    widget.onSearchChanged(query);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: AppSpacing.horizontalMd,
-      child: AppTextField(
-        controller: _controller,
-        hintText: widget.hintText,
-        suffixIcon: _hasText
-            ? IconButton(
-                icon: const Icon(Icons.clear),
-                onPressed: _clearSearch,
-              )
-            : null,
-        onChanged: (value) {
-          _debounceTimer?.cancel();
-          _debounceTimer = Timer(widget.debounceDelay, () {
-            widget.onSearchChanged(value.trim());
-          });
-        },
+      child: Row(
+        children: [
+          Expanded(
+            child: AppTextField(
+              controller: _controller,
+              hintText: widget.hintText,
+              suffixIcon: _hasText
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: _clearSearch,
+                    )
+                  : null,
+              // Do not call API on each change
+              onChanged: (_) {},
+            ),
+          ),
+          SizedBox(width: AppSpacing.sm),
+          SizedBox(
+            height: 48.h,
+            width: 48.h,
+            child: ElevatedButton(
+              onPressed: _hasText ? _triggerSearch : null,
+              style: ButtonStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                backgroundColor: WidgetStateProperty.resolveWith(
+                  (states) => _hasText ? AppColors.primaryOrange : AppColors.lightGray,
+                ),
+                foregroundColor: WidgetStateProperty.resolveWith(
+                  (states) => AppColors.white,
+                ),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                overlayColor: WidgetStatePropertyAll(
+                  AppColors.primaryOrange.withValues(alpha: 0.15),
+                ),
+              ),
+              child: Icon(
+                Icons.search,
+                size: 20.sp,
+                color: _hasText ? AppColors.white : AppColors.mediumGray,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

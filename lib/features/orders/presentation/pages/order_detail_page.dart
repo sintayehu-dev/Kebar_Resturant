@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:hugeicons/hugeicons.dart';
 import 'package:intl/intl.dart';
 import 'package:timeline_tile/timeline_tile.dart';
 
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/constants/app_radius.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/presentation/widgets/app_button.dart';
 import '../../domain/entities/order.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_name.dart';
 import '../../../invoice/domain/entities/invoice.dart';
-import '../../../invoice/domain/entities/invoice_item.dart';
 
 /// OrderDetailPage displaying detailed order information with status timeline
 class OrderDetailPage extends StatelessWidget {
@@ -29,91 +25,171 @@ class OrderDetailPage extends StatelessWidget {
   final VoidCallback? onReorder;
   final VoidCallback? onContactRestaurant;
 
-  Invoice _buildInvoiceFromOrder() {
-    return Invoice(
-      id: 'inv_${order.id}',
-      invoiceNumber: 'INV-${order.orderNumber}',
-      invoiceDate: order.actualDeliveryTime ?? order.orderDate,
-      items: order.items
-          .map(
-            (item) => InvoiceItem(
-              name: item.foodItem.name,
-              quantity: item.quantity,
-              unitPrice: item.foodItem.price,
-              customizations: item.customizations,
-            ),
-          )
-          .toList(),
-      subtotal: order.subtotal,
-      taxAmount: order.taxAmount,
+  ApiInvoice _buildInvoiceFromOrder() {
+    return ApiInvoice(
+      id: int.tryParse(order.id) ?? 0,
+      invoiceId: 'INV-${order.orderNumber}',
+      orderId: order.orderNumber,
+      paymentStatus: order.status == OrderStatus.delivered ? 'paid' : 'pending',
+      paymentMethod: _getPaymentMethodString(order.paymentMethod),
+      paymentDueDate: order.actualDeliveryTime ?? order.orderDate,
       totalAmount: order.totalAmount,
-      tableNumber: order.tableNumber,
-      paymentMethod: order.paymentMethod,
-      restaurantName: order.restaurantName,
-      restaurantAddress: order.restaurantAddress,
-      restaurantPhone: order.restaurantPhone,
+      createdAt: order.orderDate,
+      updatedAt: order.actualDeliveryTime ?? order.orderDate,
     );
+  }
+
+  String _getPaymentMethodString(String? paymentMethod) {
+    if (paymentMethod == null) return 'mobile_payment';
+    switch (paymentMethod.toLowerCase()) {
+      case 'cash':
+        return 'cash';
+      case 'card':
+        return 'card';
+      case 'bank transfer':
+        return 'bank_transfer';
+      case 'mobile payment':
+      default:
+        return 'mobile_payment';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.lightGray,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text('Order #${order.orderNumber}'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.darkGray,
+        title: Text(
+          'Order #${order.orderNumber}',
+          style: TextStyle(
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
         elevation: 0,
+        leading: Container(
+          margin: EdgeInsets.all(8.w),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: Icon(
+              Icons.arrow_back,
+              color: Colors.white,
+              size: 20.sp,
+            ),
+          ),
+        ),
         actions: [
           if (onContactRestaurant != null)
-            IconButton(
-              onPressed: onContactRestaurant,
-              icon: const Icon(HugeIcons.strokeRoundedCall),
+            Container(
+              margin: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              child: IconButton(
+                onPressed: onContactRestaurant,
+                icon: Icon(
+                  Icons.call,
+                  color: Colors.white,
+                  size: 20.sp,
+                ),
+              ),
             ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildStatusTimeline(),
-            SizedBox(height: AppSpacing.lg),
-            _buildRestaurantInfo(),
-            SizedBox(height: AppSpacing.lg),
-            _buildOrderItems(),
-            SizedBox(height: AppSpacing.lg),
-            _buildPaymentSummary(),
-            if (order.specialInstructions != null) ...[
-              SizedBox(height: AppSpacing.lg),
-              _buildSpecialInstructions(),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              _getStatusColor(order.status),
+              _getStatusColor(order.status).withOpacity(0.1),
             ],
-            SizedBox(height: AppSpacing.xl),
-            _buildActionButtons(context),
-            SizedBox(height: AppSpacing.lg),
-          ],
+            stops: const [0.0, 0.4],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: AppSpacing.sm),
+                _buildStatusTimeline(),
+                SizedBox(height: AppSpacing.lg),
+                _buildRestaurantInfo(),
+                SizedBox(height: AppSpacing.lg),
+                _buildOrderItems(),
+                SizedBox(height: AppSpacing.lg),
+                _buildPaymentSummary(),
+                if (order.specialInstructions != null) ...[
+                  SizedBox(height: AppSpacing.lg),
+                  _buildSpecialInstructions(),
+                ],
+                SizedBox(height: AppSpacing.xl),
+                _buildActionButtons(context),
+                SizedBox(height: AppSpacing.lg),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildStatusTimeline() {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: AppSpacing.paddingMd,
+        padding: EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Order Status',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGray,
-              ),
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: _getStatusColor(order.status).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Icon(
+                    Icons.timeline,
+                    color: _getStatusColor(order.status),
+                    size: 20.sp,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Order Progress',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.darkGray,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.lg),
             _buildTimelineItems(),
           ],
         ),
@@ -236,7 +312,7 @@ class OrderDetailPage extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           child: Icon(
-            HugeIcons.strokeRoundedCancel01,
+            Icons.cancel,
             size: 12.sp,
             color: Colors.white,
           ),
@@ -257,82 +333,154 @@ class OrderDetailPage extends StatelessWidget {
   }
 
   Widget _buildRestaurantInfo() {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: AppSpacing.paddingMd,
+        padding: EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Restaurant Information',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGray,
-              ),
-            ),
-            SizedBox(height: AppSpacing.md),
             Row(
               children: [
-                Icon(
-                  HugeIcons.strokeRoundedRestaurant02,
-                  size: 20.sp,
-                  color: AppColors.primaryOrange,
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryOrange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Icon(
+                    Icons.restaurant,
+                    color: AppColors.primaryOrange,
+                    size: 20.sp,
+                  ),
                 ),
                 SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        order.restaurantName,
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.darkGray,
-                        ),
-                      ),
-                      Text(
-                        order.restaurantAddress,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: AppColors.mediumGray,
-                        ),
-                      ),
-                      Text(
-                        order.restaurantPhone,
-                        style: TextStyle(
-                          fontSize: 14.sp,
-                          color: AppColors.mediumGray,
-                        ),
-                      ),
-                    ],
+                Text(
+                  'Restaurant Details',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.darkGray,
                   ),
                 ),
               ],
             ),
-            if (order.tableNumber != null) ...[
-              SizedBox(height: AppSpacing.sm),
-              Row(
+            SizedBox(height: AppSpacing.lg),
+            Container(
+              padding: EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.lightGray.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(16.r),
+              ),
+              child: Column(
                 children: [
-                  Icon(
-                    HugeIcons.strokeRoundedChair01,
-                    size: 20.sp,
-                    color: AppColors.primaryOrange,
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.w),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryOrange.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Icon(
+                          Icons.apartment,
+                          size: 16.sp,
+                          color: AppColors.primaryOrange,
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              order.restaurantName,
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.darkGray,
+                              ),
+                            ),
+                            SizedBox(height: 4.h),
+                            Text(
+                              order.restaurantAddress,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: AppColors.mediumGray,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: AppSpacing.sm),
-                  Text(
-                    'Table ${order.tableNumber}',
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.darkGray,
+                  SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.w),
+                        decoration: BoxDecoration(
+                          color: AppColors.successGreen.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Icon(
+                          Icons.call,
+                          size: 16.sp,
+                          color: AppColors.successGreen,
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.sm),
+                      Text(
+                        order.restaurantPhone,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.darkGray,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (order.tableNumber != null) ...[
+                    SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.infoBlue.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Icon(
+                            Icons.chair,
+                            size: 16.sp,
+                            color: AppColors.infoBlue,
+                          ),
+                        ),
+                        SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Table ${order.tableNumber}',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.darkGray,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ],
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -340,22 +488,68 @@ class OrderDetailPage extends StatelessWidget {
   }
 
   Widget _buildOrderItems() {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: AppSpacing.paddingMd,
+        padding: EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Order Items',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGray,
-              ),
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryOrange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Icon(
+                    Icons.restaurant,
+                    color: AppColors.primaryOrange,
+                    size: 20.sp,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Order Items',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.darkGray,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 6.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryOrange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    '${order.items.length} items',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryOrange,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: AppSpacing.md),
+            SizedBox(height: AppSpacing.lg),
             ...order.items.map((item) => _buildOrderItem(item)),
           ],
         ),
@@ -364,25 +558,39 @@ class OrderDetailPage extends StatelessWidget {
   }
 
   Widget _buildOrderItem(item) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.sm),
+    return Container(
+      margin: EdgeInsets.only(bottom: AppSpacing.md),
+      padding: EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.lightGray.withOpacity(0.3),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: AppColors.primaryOrange.withOpacity(0.1),
+          width: 1,
+        ),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 50.w,
-            height: 50.h,
+            width: 60.w,
+            height: 60.h,
             decoration: BoxDecoration(
-              color: AppColors.lightGray,
-              borderRadius: AppRadius.borderSm,
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.primaryOrange.withOpacity(0.2),
+                  AppColors.primaryOrange.withOpacity(0.1),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(16.r),
             ),
             child: Icon(
-              HugeIcons.strokeRoundedRestaurant01,
-              color: AppColors.mediumGray,
-              size: 24.sp,
+              Icons.restaurant,
+              color: AppColors.primaryOrange,
+              size: 28.sp,
             ),
           ),
-          SizedBox(width: AppSpacing.sm),
+          SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,48 +598,98 @@ class OrderDetailPage extends StatelessWidget {
                 Text(
                   item.foodItem.name,
                   style: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.darkGray,
                   ),
                 ),
-                if (item.customizations.isNotEmpty)
-                  Text(
-                    item.customizations.join(', '),
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: AppColors.mediumGray,
+                SizedBox(height: 4.h),
+                if (item.customizations.isNotEmpty) ...[
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.infoBlue.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Text(
+                      item.customizations.join(', '),
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.infoBlue,
+                      ),
                     ),
                   ),
-                if (item.specialInstructions != null)
-                  Text(
-                    'Note: ${item.specialInstructions}',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: AppColors.mediumGray,
-                      fontStyle: FontStyle.italic,
+                  SizedBox(height: 4.h),
+                ],
+                if (item.specialInstructions != null) ...[
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.warmYellow.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.note_alt,
+                          size: 12.sp,
+                          color: AppColors.warmYellow,
+                        ),
+                        SizedBox(width: 4.w),
+                        Expanded(
+                          child: Text(
+                            item.specialInstructions!,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.warmYellow,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                ],
               ],
             ),
           ),
+          SizedBox(width: AppSpacing.sm),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                'x${item.quantity}',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.mediumGray,
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 8.w,
+                  vertical: 4.h,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.mediumGray.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Text(
+                  'x${item.quantity}',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.mediumGray,
+                  ),
                 ),
               ),
+              SizedBox(height: 8.h),
               Text(
                 '\$${item.totalPrice.toStringAsFixed(2)}',
                 style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.darkGray,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primaryOrange,
                 ),
               ),
             ],
@@ -442,44 +700,132 @@ class OrderDetailPage extends StatelessWidget {
   }
 
   Widget _buildPaymentSummary() {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: AppSpacing.paddingMd,
+        padding: EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Payment Summary',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGray,
-              ),
-            ),
-            SizedBox(height: AppSpacing.md),
-            _buildSummaryRow('Subtotal', order.subtotal),
-            _buildSummaryRow('Tax', order.taxAmount),
-            Divider(color: AppColors.lightGray),
-            _buildSummaryRow('Total', order.totalAmount, isTotal: true),
-            if (order.paymentMethod != null) ...[
-              SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Icon(
-                    HugeIcons.strokeRoundedCreditCard,
-                    size: 16.sp,
-                    color: AppColors.mediumGray,
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.successGreen.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
-                  SizedBox(width: AppSpacing.xs),
-                  Text(
-                    'Paid with ${order.paymentMethod}',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: AppColors.mediumGray,
+                  child: Icon(
+                    Icons.credit_card,
+                    color: AppColors.successGreen,
+                    size: 20.sp,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Payment Summary',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.darkGray,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: AppSpacing.lg),
+            Container(
+              padding: EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.lightGray.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(16.r),
+              ),
+              child: Column(
+                children: [
+                  _buildSummaryRow('Subtotal', order.subtotal),
+                  SizedBox(height: AppSpacing.sm),
+                  _buildSummaryRow('Tax', order.taxAmount),
+                  SizedBox(height: AppSpacing.md),
+                  Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.lightGray.withOpacity(0.3),
+                          AppColors.mediumGray.withOpacity(0.5),
+                          AppColors.lightGray.withOpacity(0.3),
+                        ],
+                      ),
                     ),
                   ),
+                  SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.primaryOrange.withOpacity(0.1),
+                          AppColors.primaryOrange.withOpacity(0.05),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: AppColors.primaryOrange.withOpacity(0.2),
+                        width: 1,
+                      ),
+                    ),
+                    child: _buildSummaryRow('Total', order.totalAmount,
+                        isTotal: true),
+                  ),
                 ],
+              ),
+            ),
+            if (order.paymentMethod != null) ...[
+              SizedBox(height: AppSpacing.lg),
+              Container(
+                padding: EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: AppColors.successGreen.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(
+                    color: AppColors.successGreen.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(6.w),
+                      decoration: BoxDecoration(
+                        color: AppColors.successGreen.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      child: Icon(
+                        Icons.check_circle_outline,
+                        size: 16.sp,
+                        color: AppColors.successGreen,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.sm),
+                    Text(
+                      'Paid with ${order.paymentMethod}',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.successGreen,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ],
@@ -516,27 +862,68 @@ class OrderDetailPage extends StatelessWidget {
   }
 
   Widget _buildSpecialInstructions() {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.card),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: AppSpacing.paddingMd,
+        padding: EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Special Instructions',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGray,
-              ),
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.warmYellow.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Icon(
+                    Icons.note_alt,
+                    color: AppColors.warmYellow,
+                    size: 20.sp,
+                  ),
+                ),
+                SizedBox(width: AppSpacing.sm),
+                Text(
+                  'Special Instructions',
+                  style: TextStyle(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.darkGray,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: AppSpacing.sm),
-            Text(
-              order.specialInstructions!,
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: AppColors.mediumGray,
+            SizedBox(height: AppSpacing.lg),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                color: AppColors.warmYellow.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(
+                  color: AppColors.warmYellow.withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                order.specialInstructions!,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.darkGray,
+                  height: 1.4,
+                ),
               ),
             ),
           ],
@@ -546,46 +933,167 @@ class OrderDetailPage extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
-    return Column(
-      children: [
-        if (order.status.canCancel && onCancel != null)
-          SizedBox(
-            width: double.infinity,
-            child: AppButton(
-              label: 'Cancel Order',
-              onPressed: onCancel!,
-              backgroundColor: AppColors.errorRed,
-            ),
-          ),
-        if (order.status.canReorder && onReorder != null) ...[
-          if (order.status.canCancel) SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: AppButton(
-              label: 'Reorder',
-              onPressed: onReorder!,
-              backgroundColor: AppColors.primaryOrange,
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
-        if (order.status == OrderStatus.delivered) ...[
-          SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: AppButton(
-              label: 'View Invoice',
-              onPressed: () {
-                final invoice = _buildInvoiceFromOrder();
-                context.goNamed(
-                  RouteName.invoice,
-                  pathParameters: {'invoiceId': invoice.id},
-                  extra: {'invoice': invoice},
-                );
-              },
-            ),
-          ),
-        ],
-      ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          children: [
+            if (order.status.canCancel && onCancel != null)
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.errorRed,
+                      AppColors.errorRed.withOpacity(0.8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.errorRed.withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: onCancel!,
+                  icon: Icon(
+                    Icons.cancel,
+                    size: 20.sp,
+                  ),
+                  label: Text(
+                    'Cancel Order',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    shadowColor: Colors.transparent,
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                  ),
+                ),
+              ),
+            if (order.status.canReorder && onReorder != null) ...[
+              if (order.status.canCancel) SizedBox(height: AppSpacing.md),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.primaryOrange,
+                      AppColors.primaryOrange.withOpacity(0.8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primaryOrange.withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: onReorder!,
+                  icon: Icon(
+                    Icons.refresh,
+                    size: 20.sp,
+                  ),
+                  label: Text(
+                    'Reorder',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    shadowColor: Colors.transparent,
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            // Show invoice button for testing - change back to only delivered later
+            // if (order.status == OrderStatus.delivered) ...[
+            ...[
+              SizedBox(height: AppSpacing.md),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.successGreen,
+                      AppColors.successGreen.withOpacity(0.8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.successGreen.withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    final invoice = _buildInvoiceFromOrder();
+                    context.goNamed(
+                      RouteName.invoice,
+                      pathParameters: {'invoiceId': invoice.invoiceId},
+                      extra: {'invoice': invoice},
+                    );
+                  },
+                  icon: Icon(
+                    Icons.receipt_long,
+                    size: 20.sp,
+                  ),
+                  label: Text(
+                    'View Invoice',
+                    style: TextStyle(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    shadowColor: Colors.transparent,
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -624,17 +1132,17 @@ class OrderDetailPage extends StatelessWidget {
   IconData _getStatusIcon(OrderStatus status) {
     switch (status) {
       case OrderStatus.pending:
-        return HugeIcons.strokeRoundedClock01;
+        return Icons.schedule;
       case OrderStatus.confirmed:
-        return HugeIcons.strokeRoundedCheckmarkCircle01;
+        return Icons.check_circle_outline;
       case OrderStatus.preparing:
-        return HugeIcons.strokeRoundedChefHat;
+        return Icons.restaurant_menu;
       case OrderStatus.ready:
-        return HugeIcons.strokeRoundedCheckmarkBadge01;
+        return Icons.verified;
       case OrderStatus.delivered:
-        return HugeIcons.strokeRoundedDeliveryTruck01;
+        return Icons.local_shipping;
       case OrderStatus.cancelled:
-        return HugeIcons.strokeRoundedCancel01;
+        return Icons.cancel;
     }
   }
 }

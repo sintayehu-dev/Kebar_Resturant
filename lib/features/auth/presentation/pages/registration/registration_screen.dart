@@ -47,12 +47,7 @@ class _RegistrationViewState extends State<RegistrationView> {
           AppHelpers.showCheckFlash(context, 'Registration successful');
           context.goNamed(RouteName.login);
         } else if (state.isRegistrationError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage),
-              backgroundColor: theme.colorScheme.error,
-            ),
-          );
+          AppHelpers.showErrorFlash(context, state.errorMessage);
         }
       },
       builder: (context, state) {

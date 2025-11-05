@@ -7,29 +7,18 @@ import '../../../../core/theme/restaurant_theme_extension.dart';
 import '../../../../core/presentation/widgets/restaurant_card.dart';
 import '../../../../core/presentation/animations/micro_interactions.dart';
 import '../../../../core/utils/accessibility_utils.dart';
+import '../../domain/entities/food.dart';
 
 /// Food item card widget with restaurant styling
 class FoodCard extends StatelessWidget {
   const FoodCard({
     super.key,
-    required this.name,
-    required this.price,
-    this.description,
-    this.imageUrl,
-    this.category,
-    this.isSpecial = false,
-    this.rating,
+    required this.food,
     this.onTap,
     this.onAddToCart,
   });
 
-  final String name;
-  final double price;
-  final String? description;
-  final String? imageUrl;
-  final String? category;
-  final bool isSpecial;
-  final double? rating;
+  final Food food;
   final VoidCallback? onTap;
   final VoidCallback? onAddToCart;
 
@@ -40,9 +29,9 @@ class FoodCard extends StatelessWidget {
 
     // Create semantic label for the food card
     final semanticLabel = AccessibilityUtils.createSemanticLabel(
-      label: name,
-      value: 'Price \$${price.toStringAsFixed(2)}',
-      hint: description != null ? description! : 'Tap to view details',
+      label: food.name ?? 'Unknown Item',
+      value: 'Price \$${food.price.toStringAsFixed(2)}',
+      hint: 'Tap to view details',
     );
 
     return Semantics(
@@ -54,64 +43,64 @@ class FoodCard extends StatelessWidget {
         child: RestaurantCard(
           onTap: onTap,
           padding: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Food Image with Special Offer Badge - Compact height
-              SizedBox(
-                height: 100.h, // Fixed compact height
-                child: _buildImageSection(context, restaurantTheme),
-              ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Use simpler approach with flex layout
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Food Image - Use Expanded to take available space
+                    Expanded(
+                      flex: 3, // 60% of space for image
+                      child: _buildImageSection(context, restaurantTheme),
+                    ),
 
-              // Food Information - Compact content area
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.sm), // Reduced padding
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Category Badge and Rating Row - Compact
-                      if (category != null || rating != null) ...[
-                        _buildCategoryAndRatingRow(context, restaurantTheme),
-                        SizedBox(height: AppSpacing.xs / 2), // Reduced spacing
-                      ],
+                    // Food Information - Use Expanded for remaining space
+                    Expanded(
+                      flex: 2, // 40% of space for content
+                      child: Padding(
+                        padding: EdgeInsets.all(6.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Top section: Category and Name
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Category Badge and Rating Row
+                                _buildCategoryAndRatingRow(
+                                    context, restaurantTheme),
 
-                      // Food Name - Single line only
-                      Text(
-                        name,
-                        style: theme.textTheme.titleSmall?.copyWith( // Smaller text
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.deepBrown,
+                                SizedBox(height: 4.h),
+
+                                // Food Name
+                                Text(
+                                  food.name ?? 'Unknown Item',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.deepBrown,
+                                    fontSize: 11.sp,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+
+                            // Bottom section: Price and Add to Cart
+                            _buildPriceAndActionRow(context, restaurantTheme),
+                          ],
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-
-                      // Description - Only if very short
-                      if (description != null && description!.length < 30) ...[
-                        SizedBox(height: AppSpacing.xs / 2), // Minimal spacing
-                        Text(
-                          description!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppColors.mediumGray,
-                            fontSize: 10.sp, // Smaller font
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-
-                      // Spacer to push price to bottom
-                      const Spacer(),
-
-                      // Price and Add to Cart Row - Compact
-                      _buildPriceAndActionRow(context, restaurantTheme),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -137,10 +126,10 @@ class FoodCard extends StatelessWidget {
           children: [
             // Image or Placeholder with Hero
             Hero(
-              tag: 'food_${name.hashCode}',
-              child: imageUrl != null
+              tag: 'food_${food.id}',
+              child: food.foodImage != null
                   ? Image.network(
-                      imageUrl!,
+                      food.foodImage!,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                           _buildImagePlaceholder(),
@@ -148,30 +137,8 @@ class FoodCard extends StatelessWidget {
                   : _buildImagePlaceholder(),
             ),
 
-            // Special Offer Badge - Smaller
-            if (isSpecial)
-              Positioned(
-                top: AppSpacing.xs,
-                left: AppSpacing.xs,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: 2.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: restaurantTheme.specialOfferBadgeColor,
-                    borderRadius: AppRadius.badge,
-                  ),
-                  child: Text(
-                    'Special',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 8.sp, // Smaller font
-                        ),
-                  ),
-                ),
-              ),
+            // Special Offer Badge - Smaller (if needed)
+            // You can add logic here to determine if food is special
           ],
         ),
       ),
@@ -196,52 +163,50 @@ class FoodCard extends StatelessWidget {
     return Row(
       children: [
         // Category Badge - Smaller
-        if (category != null)
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
-              vertical: 1.h,
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: 1.h,
+          ),
+          decoration: BoxDecoration(
+            color: _getCategoryColor(restaurantTheme).withValues(alpha: 0.1),
+            borderRadius: AppRadius.badge,
+            border: Border.all(
+              color: _getCategoryColor(restaurantTheme).withValues(alpha: 0.3),
+              width: 0.5,
             ),
-            decoration: BoxDecoration(
-              color: _getCategoryColor(restaurantTheme).withOpacity(0.1),
-              borderRadius: AppRadius.badge,
-              border: Border.all(
-                color: _getCategoryColor(restaurantTheme).withOpacity(0.3),
-                width: 0.5,
-              ),
+          ),
+          child: Text(
+            'FOOD', // Default category since Food entity doesn't have category
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: _getCategoryColor(restaurantTheme),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 8.sp, // Smaller font
+                ),
+          ),
+        ),
+
+        SizedBox(width: AppSpacing.xs),
+
+        // Rating - Smaller (default rating since Food entity doesn't have rating)
+        Row(
+          children: [
+            Icon(
+              Icons.star,
+              size: 10.sp, // Smaller icon
+              color: restaurantTheme.ratingStarColor,
             ),
-            child: Text(
-              category!.toUpperCase(),
+            SizedBox(width: 1.w),
+            Text(
+              '4.5', // Default rating
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: _getCategoryColor(restaurantTheme),
-                    fontWeight: FontWeight.w600,
-                    fontSize: 8.sp, // Smaller font
+                    color: AppColors.deepBrown,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 10.sp, // Smaller font
                   ),
             ),
-          ),
-
-        if (category != null && rating != null) SizedBox(width: AppSpacing.xs),
-
-        // Rating - Smaller
-        if (rating != null)
-          Row(
-            children: [
-              Icon(
-                Icons.star,
-                size: 10.sp, // Smaller icon
-                color: restaurantTheme.ratingStarColor,
-              ),
-              SizedBox(width: 1.w),
-              Text(
-                rating!.toStringAsFixed(1),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.deepBrown,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 10.sp, // Smaller font
-                    ),
-              ),
-            ],
-          ),
+          ],
+        ),
       ],
     );
   }
@@ -253,8 +218,9 @@ class FoodCard extends StatelessWidget {
       children: [
         // Price - Smaller
         Text(
-          '\$${price.toStringAsFixed(2)}',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith( // Smaller text
+          '\$${food.price.toStringAsFixed(2)}',
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                // Smaller text
                 color: restaurantTheme.priceTextColor,
                 fontWeight: FontWeight.w700,
               ),
@@ -275,7 +241,7 @@ class FoodCard extends StatelessWidget {
                 Icons.add,
                 color: AppColors.white,
                 size: 16.sp, // Smaller icon
-                semanticLabel: 'Add $name to cart',
+                semanticLabel: 'Add ${food.name ?? 'item'} to cart',
               ),
             ),
           ),
@@ -284,10 +250,6 @@ class FoodCard extends StatelessWidget {
   }
 
   Color _getCategoryColor(RestaurantThemeExtension restaurantTheme) {
-    if (category == null) return AppColors.primaryOrange;
-
-    final categoryLower = category!.toLowerCase();
-    return restaurantTheme.categoryColors[categoryLower] ??
-        AppColors.primaryOrange;
+    return AppColors.primaryOrange; // Default color
   }
 }

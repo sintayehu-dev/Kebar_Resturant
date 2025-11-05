@@ -12,7 +12,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_helpers.dart';
 import '../../../auth/domain/user/user_service.dart';
 import '../../../auth/domain/entities/login/login_response.dart';
-import '../../infrastructure/datasources/mock_profile_data_source.dart';
+// Removed unused: '../../infrastructure/datasources/mock_profile_data_source.dart'
 import '../widgets/notification_toggle.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -55,10 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
     });
   }
 
-  void _onExploreMenu() {
-    // Navigate to menu page
-    _showSuccessMessage('Navigating to menu...');
-  }
+  // Removed unused _onExploreMenu()
 
   void _showLogoutDialog() {
     showDialog(
@@ -155,29 +152,11 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _showSuccessMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-      ),
-    );
+    AppHelpers.showCheckFlash(context, message);
   }
 
   void _showErrorMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-        ),
-      ),
-    );
+    AppHelpers.showErrorFlash(context, message);
   }
 
   @override
